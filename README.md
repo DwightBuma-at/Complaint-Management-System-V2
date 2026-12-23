@@ -1,6 +1,15 @@
-# Full-Stack Starter
+# Davao City Barangay — Complaint Management System
 
-A minimal full-stack starter built with React (Vite), Tailwind CSS, React Router, Axios, and Node.js / Express (ES modules).
+A full-stack Complaint Management System built with React (Vite + TypeScript), Tailwind CSS, React Router, Axios, and Node.js / Express (ES modules).
+
+## Quick Start
+
+```powershell
+git clone https://github.com/DwightBuma-at/Complaint-Management-System-V2.git
+cd Complaint-Management-System-V2
+npm run install:all
+npm run dev
+```
 
 ## Local URLs
 
