@@ -1,0 +1,16 @@
+{
+  "name": "fullstack-starter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack React + Express starter project",
+  "scripts": {
+    "install:all": "npm install && npm --prefix frontend install && npm --prefix backend install",
+    "dev": "concurrently -n backend,frontend -c blue,green \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "start": "npm --prefix backend start"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

@@ -1,0 +1,600 @@
+import {
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Mail,
+} from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Modal } from '../../components/modals/Modal';
+import { Button } from '../../components/ui/Button';
+import { useAuth } from '../../hooks/useAuth';
+import { MainLayout } from '../../layouts/MainLayout';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function SettingsPage() {
+  const { user } = useAuth();
+
+  // Profile & Barangay details
+  const [fullName, setFullName] = useState(user?.name ?? 'Barangay Admin');
+  const [contactNumber, setContactNumber] = useState('0917 555 0142');
+  const [officeAddress, setOfficeAddress] = useState(
+    'Barangay 76-A Bucana Hall, Ecoland, Davao City'
+  );
+  const [officeHotline, setOfficeHotline] = useState('(082) 297-4120');
+  const [officeHours, setOfficeHours] = useState(
+    'Monday – Friday, 8:00 AM – 5:00 PM'
+  );
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [profileStatus, setProfileStatus] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
+  // Email change modal state
+  const [email, setEmail] = useState('barangay76a@davaocity.gov.ph');
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [nextEmail, setNextEmail] = useState('');
+  const [emailPassword, setEmailPassword] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [isSavingEmail, setIsSavingEmail] = useState(false);
+  const [credentialsMessage, setCredentialsMessage] = useState('');
+
+  // Password change modal state
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
+
+  function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setProfileStatus(null);
+
+    if (!fullName.trim()) {
+      setProfileStatus({ type: 'error', text: 'Full name is required.' });
+      return;
+    }
+
+    setIsSavingProfile(true);
+    window.setTimeout(() => {
+      setIsSavingProfile(false);
+      setProfileStatus({
+        type: 'success',
+        text: 'Profile and office details saved.',
+      });
+    }, 450);
+  }
+
+  function handleOpenEmailModal() {
+    setNextEmail(email);
+    setEmailPassword('');
+    setEmailError('');
+    setIsEmailModalOpen(true);
+  }
+
+  function handleSaveEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setEmailError('');
+
+    const trimmed = nextEmail.trim();
+    if (!EMAIL_REGEX.test(trimmed)) {
+      setEmailError('Enter a valid email address.');
+      return;
+    }
+    if (!emailPassword) {
+      setEmailError('Enter your current password to confirm.');
+      return;
+    }
+
+    setIsSavingEmail(true);
+    window.setTimeout(() => {
+      setEmail(trimmed);
+      setIsSavingEmail(false);
+      setIsEmailModalOpen(false);
+      setCredentialsMessage('Email address updated.');
+    }, 500);
+  }
+
+  function handleOpenPasswordModal() {
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setShowCurrent(false);
+    setShowNew(false);
+    setShowConfirm(false);
+    setPasswordError('');
+    setIsPasswordModalOpen(true);
+  }
+
+  function handleSavePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPasswordError('');
+
+    if (!currentPassword) {
+      setPasswordError('Enter your current password.');
+      return;
+    }
+    if (newPassword.length < 8) {
+      setPasswordError('New password must be at least 8 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('New password and confirmation do not match.');
+      return;
+    }
+
+    setIsSavingPassword(true);
+    window.setTimeout(() => {
+      setIsSavingPassword(false);
+      setIsPasswordModalOpen(false);
+      setCredentialsMessage('Password updated successfully.');
+    }, 500);
+  }
+
+  return (
+    <MainLayout title="Settings">
+      <div className="mx-auto w-full max-w-4xl space-y-6">
+        {/* Section 1: Login & Security (Email & Password) */}
+        <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 px-5 py-3.5">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-950">
+                Login &amp; Security
+              </h2>
+              <p className="text-xs text-slate-500">
+                Manage your email address and password for signing in.
+              </p>
+            </div>
+            {credentialsMessage && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+                {credentialsMessage}
+              </span>
+            )}
+          </div>
+
+          <div className="divide-y divide-slate-200/80">
+            {/* Read-only Barangay / Role / Username */}
+            <div className="grid gap-4 bg-slate-50/60 px-5 py-3.5 text-sm sm:grid-cols-3">
+              <div>
+                <p className="text-xs text-slate-500">Barangay</p>
+                <p className="font-medium text-slate-950">
+                  Barangay 76-A Bucana
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Role</p>
+                <p className="font-medium text-slate-950">Barangay Admin</p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Username</p>
+                <p className="font-medium text-slate-950">
+                  @{user?.username ?? 'barangay'}
+                </p>
+              </div>
+            </div>
+
+            {/* Email row */}
+            <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+              <div className="flex items-start gap-3">
+                <Mail
+                  aria-hidden="true"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
+                />
+                <div>
+                  <p className="text-xs font-medium text-slate-500">
+                    Email Address
+                  </p>
+                  <p className="text-sm font-medium text-slate-950">{email}</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleOpenEmailModal}
+                className="inline-flex h-8 items-center rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+              >
+                Change Email
+              </button>
+            </div>
+
+            {/* Password row */}
+            <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+              <div className="flex items-start gap-3">
+                <KeyRound
+                  aria-hidden="true"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
+                />
+                <div>
+                  <p className="text-xs font-medium text-slate-500">Password</p>
+                  <p className="text-sm font-medium tracking-widest text-slate-950">
+                    ••••••••••••
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleOpenPasswordModal}
+                className="inline-flex h-8 items-center rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+              >
+                Change Password
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 2: Profile & Barangay Office */}
+        <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+          <div className="border-b border-slate-200/80 px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-slate-950">
+              Profile &amp; Barangay Office
+            </h2>
+            <p className="text-xs text-slate-500">
+              Contact details displayed on barangay reports and records.
+            </p>
+          </div>
+
+          <form onSubmit={handleSaveProfile} noValidate>
+            <div className="grid gap-4 p-5 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="settings-full-name"
+                  className="block text-xs font-medium text-slate-700"
+                >
+                  Full Name
+                </label>
+                <input
+                  id="settings-full-name"
+                  type="text"
+                  value={fullName}
+                  onChange={(event) => {
+                    setFullName(event.target.value);
+                    setProfileStatus(null);
+                  }}
+                  className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="settings-contact"
+                  className="block text-xs font-medium text-slate-700"
+                >
+                  Contact Number
+                </label>
+                <input
+                  id="settings-contact"
+                  type="tel"
+                  value={contactNumber}
+                  onChange={(event) => {
+                    setContactNumber(event.target.value);
+                    setProfileStatus(null);
+                  }}
+                  className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+                />
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <label
+                  htmlFor="settings-address"
+                  className="block text-xs font-medium text-slate-700"
+                >
+                  Barangay Hall Address
+                </label>
+                <input
+                  id="settings-address"
+                  type="text"
+                  value={officeAddress}
+                  onChange={(event) => {
+                    setOfficeAddress(event.target.value);
+                    setProfileStatus(null);
+                  }}
+                  className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="settings-hotline"
+                  className="block text-xs font-medium text-slate-700"
+                >
+                  Office Hotline
+                </label>
+                <input
+                  id="settings-hotline"
+                  type="tel"
+                  value={officeHotline}
+                  onChange={(event) => {
+                    setOfficeHotline(event.target.value);
+                    setProfileStatus(null);
+                  }}
+                  className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="settings-hours"
+                  className="block text-xs font-medium text-slate-700"
+                >
+                  Office Hours
+                </label>
+                <input
+                  id="settings-hours"
+                  type="text"
+                  value={officeHours}
+                  onChange={(event) => {
+                    setOfficeHours(event.target.value);
+                    setProfileStatus(null);
+                  }}
+                  className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/70 px-5 py-3">
+              <div className="text-xs font-medium">
+                {profileStatus?.type === 'error' && (
+                  <span className="inline-flex items-center gap-1.5 text-red-700">
+                    <AlertCircle aria-hidden="true" className="h-4 w-4" />
+                    {profileStatus.text}
+                  </span>
+                )}
+                {profileStatus?.type === 'success' && (
+                  <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                    <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+                    {profileStatus.text}
+                  </span>
+                )}
+              </div>
+
+              <Button
+                type="submit"
+                isLoading={isSavingProfile}
+                className="min-h-9 rounded-md px-4 py-1.5 text-xs font-semibold"
+              >
+                {isSavingProfile ? 'Saving...' : 'Save Changes'}
+              </Button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      {/* Change Email Modal */}
+      <Modal
+        isOpen={isEmailModalOpen}
+        title="Change Email Address"
+        onClose={isSavingEmail ? () => {} : () => setIsEmailModalOpen(false)}
+        maxWidthClass="max-w-md"
+      >
+        <form onSubmit={handleSaveEmail} noValidate className="space-y-4">
+          {emailError && (
+            <div
+              role="alert"
+              className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
+            >
+              <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <span>{emailError}</span>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="modal-new-email"
+              className="block text-xs font-medium text-slate-700"
+            >
+              New Email Address
+            </label>
+            <input
+              id="modal-new-email"
+              type="email"
+              autoComplete="email"
+              value={nextEmail}
+              onChange={(event) => {
+                setNextEmail(event.target.value);
+                setEmailError('');
+              }}
+              className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="modal-email-password"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Current Password
+            </label>
+            <input
+              id="modal-email-password"
+              type="password"
+              autoComplete="current-password"
+              value={emailPassword}
+              onChange={(event) => {
+                setEmailPassword(event.target.value);
+                setEmailError('');
+              }}
+              className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+            />
+          </div>
+
+          <div className="-mx-5 -mb-4 flex items-center justify-end gap-2 border-t border-slate-200/90 bg-slate-50/80 px-5 py-3">
+            <Button
+              variant="secondary"
+              onClick={() => setIsEmailModalOpen(false)}
+              disabled={isSavingEmail}
+              className="min-h-9 rounded-md border-slate-300 px-3.5 py-1.5 text-xs font-medium"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              isLoading={isSavingEmail}
+              className="min-h-9 rounded-md px-3.5 py-1.5 text-xs font-medium"
+            >
+              {isSavingEmail ? 'Updating...' : 'Update Email'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Change Password Modal */}
+      <Modal
+        isOpen={isPasswordModalOpen}
+        title="Change Password"
+        onClose={
+          isSavingPassword ? () => {} : () => setIsPasswordModalOpen(false)
+        }
+        maxWidthClass="max-w-md"
+      >
+        <form onSubmit={handleSavePassword} noValidate className="space-y-4">
+          {passwordError && (
+            <div
+              role="alert"
+              className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
+            >
+              <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <span>{passwordError}</span>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="modal-current-password"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Current Password
+            </label>
+            <div className="relative">
+              <input
+                id="modal-current-password"
+                type={showCurrent ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(event) => {
+                  setCurrentPassword(event.target.value);
+                  setPasswordError('');
+                }}
+                className="block h-9 w-full rounded-md border border-slate-300 bg-white ps-3 pe-10 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCurrent((prev) => !prev)}
+                aria-label={
+                  showCurrent
+                    ? 'Hide current password'
+                    : 'Show current password'
+                }
+                className="absolute inset-y-0 end-1 inline-flex w-8 items-center justify-center rounded-md text-slate-500 hover:text-slate-900"
+              >
+                {showCurrent ? (
+                  <EyeOff aria-hidden="true" className="h-4 w-4" />
+                ) : (
+                  <Eye aria-hidden="true" className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="modal-new-password"
+              className="block text-xs font-medium text-slate-700"
+            >
+              New Password
+            </label>
+            <div className="relative">
+              <input
+                id="modal-new-password"
+                type={showNew ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(event) => {
+                  setNewPassword(event.target.value);
+                  setPasswordError('');
+                }}
+                className="block h-9 w-full rounded-md border border-slate-300 bg-white ps-3 pe-10 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNew((prev) => !prev)}
+                aria-label={showNew ? 'Hide new password' : 'Show new password'}
+                className="absolute inset-y-0 end-1 inline-flex w-8 items-center justify-center rounded-md text-slate-500 hover:text-slate-900"
+              >
+                {showNew ? (
+                  <EyeOff aria-hidden="true" className="h-4 w-4" />
+                ) : (
+                  <Eye aria-hidden="true" className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="modal-confirm-password"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Confirm New Password
+            </label>
+            <div className="relative">
+              <input
+                id="modal-confirm-password"
+                type={showConfirm ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(event) => {
+                  setConfirmPassword(event.target.value);
+                  setPasswordError('');
+                }}
+                className="block h-9 w-full rounded-md border border-slate-300 bg-white ps-3 pe-10 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirm((prev) => !prev)}
+                aria-label={
+                  showConfirm
+                    ? 'Hide confirm password'
+                    : 'Show confirm password'
+                }
+                className="absolute inset-y-0 end-1 inline-flex w-8 items-center justify-center rounded-md text-slate-500 hover:text-slate-900"
+              >
+                {showConfirm ? (
+                  <EyeOff aria-hidden="true" className="h-4 w-4" />
+                ) : (
+                  <Eye aria-hidden="true" className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="-mx-5 -mb-4 flex items-center justify-end gap-2 border-t border-slate-200/90 bg-slate-50/80 px-5 py-3">
+            <Button
+              variant="secondary"
+              onClick={() => setIsPasswordModalOpen(false)}
+              disabled={isSavingPassword}
+              className="min-h-9 rounded-md border-slate-300 px-3.5 py-1.5 text-xs font-medium"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              isLoading={isSavingPassword}
+              className="min-h-9 rounded-md px-3.5 py-1.5 text-xs font-medium"
+            >
+              {isSavingPassword ? 'Updating...' : 'Update Password'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </MainLayout>
+  );
+}
