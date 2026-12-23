@@ -11,21 +11,28 @@ import { Modal } from '../../components/modals/Modal';
 import { Button } from '../../components/ui/Button';
 import { useAuth } from '../../hooks/useAuth';
 import { MainLayout } from '../../layouts/MainLayout';
+import { api, getApiErrorMessage } from '../../services/api';
+import type { User } from '../../types/auth';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function SettingsPage() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
+  const meta = user?.metadata ?? {};
 
   // Profile & Barangay details
-  const [fullName, setFullName] = useState(user?.name ?? 'Barangay Admin');
-  const [contactNumber, setContactNumber] = useState('0917 555 0142');
-  const [officeAddress, setOfficeAddress] = useState(
-    'Barangay 76-A Bucana Hall, Ecoland, Davao City'
+  const [fullName, setFullName] = useState(user?.name ?? '');
+  const [contactNumber, setContactNumber] = useState(
+    String(meta.contactNumber ?? '')
   );
-  const [officeHotline, setOfficeHotline] = useState('(082) 297-4120');
+  const [officeAddress, setOfficeAddress] = useState(
+    String(meta.officeAddress ?? '')
+  );
+  const [officeHotline, setOfficeHotline] = useState(
+    String(meta.officeHotline ?? '')
+  );
   const [officeHours, setOfficeHours] = useState(
-    'Monday – Friday, 8:00 AM – 5:00 PM'
+    String(meta.officeHours ?? '')
   );
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileStatus, setProfileStatus] = useState<{
@@ -34,7 +41,9 @@ export function SettingsPage() {
   } | null>(null);
 
   // Email change modal state
-  const [email, setEmail] = useState('barangay76a@davaocity.gov.ph');
+  const [email, setEmail] = useState(
+    String(meta.email ?? user?.username ?? '')
+  );
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const [nextEmail, setNextEmail] = useState('');
   const [emailPassword, setEmailPassword] = useState('');
@@ -53,7 +62,7 @@ export function SettingsPage() {
   const [passwordError, setPasswordError] = useState('');
   const [isSavingPassword, setIsSavingPassword] = useState(false);
 
-  function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
+  async function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setProfileStatus(null);
 
@@ -63,13 +72,29 @@ export function SettingsPage() {
     }
 
     setIsSavingProfile(true);
-    window.setTimeout(() => {
-      setIsSavingProfile(false);
+    try {
+      const res = await api.patch<{ user: User }>('/auth/me', {
+        name: fullName.trim(),
+        metadata: {
+          contactNumber: contactNumber.trim(),
+          officeAddress: officeAddress.trim(),
+          officeHotline: officeHotline.trim(),
+          officeHours: officeHours.trim(),
+        },
+      });
+      updateUser(res.data.user);
       setProfileStatus({
         type: 'success',
         text: 'Profile and office details saved.',
       });
-    }, 450);
+    } catch (err) {
+      setProfileStatus({
+        type: 'error',
+        text: getApiErrorMessage(err, 'Unable to save profile details.'),
+      });
+    } finally {
+      setIsSavingProfile(false);
+    }
   }
 
   function handleOpenEmailModal() {
@@ -79,7 +104,7 @@ export function SettingsPage() {
     setIsEmailModalOpen(true);
   }
 
-  function handleSaveEmail(event: FormEvent<HTMLFormElement>) {
+  async function handleSaveEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setEmailError('');
 
@@ -94,12 +119,22 @@ export function SettingsPage() {
     }
 
     setIsSavingEmail(true);
-    window.setTimeout(() => {
-      setEmail(trimmed);
-      setIsSavingEmail(false);
+    try {
+      const res = await api.patch<{ user: User }>('/auth/me/email', {
+        email: trimmed,
+        currentPassword: emailPassword,
+      });
+      updateUser(res.data.user);
+      setEmail(res.data.user.username);
       setIsEmailModalOpen(false);
       setCredentialsMessage('Email address updated.');
-    }, 500);
+    } catch (err) {
+      setEmailError(
+        getApiErrorMessage(err, 'Unable to update email address.')
+      );
+    } finally {
+      setIsSavingEmail(false);
+    }
   }
 
   function handleOpenPasswordModal() {
@@ -113,7 +148,7 @@ export function SettingsPage() {
     setIsPasswordModalOpen(true);
   }
 
-  function handleSavePassword(event: FormEvent<HTMLFormElement>) {
+  async function handleSavePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPasswordError('');
 
@@ -131,11 +166,18 @@ export function SettingsPage() {
     }
 
     setIsSavingPassword(true);
-    window.setTimeout(() => {
-      setIsSavingPassword(false);
+    try {
+      await api.patch('/auth/me/password', {
+        currentPassword,
+        newPassword,
+      });
       setIsPasswordModalOpen(false);
       setCredentialsMessage('Password updated successfully.');
-    }, 500);
+    } catch (err) {
+      setPasswordError(getApiErrorMessage(err, 'Unable to update password.'));
+    } finally {
+      setIsSavingPassword(false);
+    }
   }
 
   return (

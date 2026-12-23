@@ -17,38 +17,19 @@ export function ViewComplaintsPage() {
 
   const myComplaints = useMemo(() => {
     const residentName = (user?.name ?? '').trim().toLowerCase();
-    if (!residentName) return complaints;
-    return complaints.filter(
-      (item) => item.residentName.trim().toLowerCase() === residentName
-    );
+    return complaints.filter((item) => {
+      if (item.status === 'RESOLVED' || item.status === 'REJECTED') {
+        return false;
+      }
+      if (!residentName) return true;
+      return item.residentName.trim().toLowerCase() === residentName;
+    });
   }, [complaints, user?.name]);
 
   const selectedComplaint = useMemo(
     () => myComplaints.find((item) => item.id === selectedId) ?? null,
     [myComplaints, selectedId]
   );
-
-  const stats = useMemo(() => {
-    let pending = 0;
-    let underReview = 0;
-    let inProgress = 0;
-    let resolved = 0;
-
-    for (const item of myComplaints) {
-      if (item.status === 'PENDING') pending += 1;
-      else if (item.status === 'UNDER_REVIEW') underReview += 1;
-      else if (item.status === 'IN_PROGRESS') inProgress += 1;
-      else if (item.status === 'RESOLVED') resolved += 1;
-    }
-
-    return {
-      total: myComplaints.length,
-      pending,
-      underReview,
-      inProgress,
-      resolved,
-    };
-  }, [myComplaints]);
 
   const filtered = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -71,44 +52,7 @@ export function ViewComplaintsPage() {
 
   return (
     <MainLayout title="View My Complaints" portalLabel="Resident Portal">
-      <div className="flex flex-1 flex-col gap-4">
-        {/* Compact 4-card summary row */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-lg border border-slate-200/90 bg-white px-4 py-3">
-            <p className="text-xs font-medium text-slate-500">
-              Total Complaints
-            </p>
-            <p className="mt-1 text-xl font-bold tracking-tight text-slate-950 tabular-nums">
-              {stats.total}
-            </p>
-          </div>
-
-          <div className="rounded-lg border border-amber-200/80 bg-[#fffaf0] px-4 py-3">
-            <p className="text-xs font-medium text-slate-600">Pending</p>
-            <p className="mt-1 text-xl font-bold tracking-tight text-amber-600 tabular-nums">
-              {stats.pending}
-            </p>
-          </div>
-
-          <div className="rounded-lg border border-blue-200/80 bg-[#f0f6ff] px-4 py-3">
-            <p className="text-xs font-medium text-slate-600">Under Review</p>
-            <p className="mt-1 text-xl font-bold tracking-tight text-[#1449a8] tabular-nums">
-              {stats.underReview}
-            </p>
-          </div>
-
-          <div className="rounded-lg border border-emerald-200/80 bg-[#f3faf6] px-4 py-3">
-            <p className="text-xs font-medium text-slate-600">
-              In Progress / Resolved
-            </p>
-            <p className="mt-1 text-xl font-bold tracking-tight tabular-nums">
-              <span className="text-violet-600">{stats.inProgress}</span>
-              <span className="mx-1 text-slate-300">/</span>
-              <span className="text-emerald-600">{stats.resolved}</span>
-            </p>
-          </div>
-        </div>
-
+      <div className="flex flex-1 flex-col">
         <section className="flex flex-1 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white">
           {/* Search toolbar */}
           <div className="border-b border-slate-200/80 px-5 py-3">

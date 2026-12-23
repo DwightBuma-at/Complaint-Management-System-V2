@@ -3,6 +3,7 @@ export interface User {
   name: string;
   username: string;
   role: string;
+  metadata?: Record<string, string | number | undefined>;
 }
 
 export interface LoginCredentials {

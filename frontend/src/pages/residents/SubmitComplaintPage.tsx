@@ -25,14 +25,13 @@ const COMPLAINT_TYPES = [
   'Other',
 ];
 
-const RESIDENT_BARANGAY_KEY = 'cms_resident_barangay';
-
 export function SubmitComplaintPage() {
   const { user } = useAuth();
   const { addComplaint } = useComplaints();
   const navigate = useNavigate();
 
-  const [complaintType, setComplaintType] = useState(COMPLAINT_TYPES[0]);
+  const [complaintType, setComplaintType] = useState('');
+  const [customComplaintType, setCustomComplaintType] = useState('');
   const [description, setDescription] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [error, setError] = useState('');
@@ -40,9 +39,7 @@ export function SubmitComplaintPage() {
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const barangay =
-    window.sessionStorage.getItem(RESIDENT_BARANGAY_KEY) ||
-    'Barangay 76-A Bucana';
+  const barangay = String(user?.metadata?.barangay ?? '');
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
@@ -83,6 +80,19 @@ export function SubmitComplaintPage() {
     event.preventDefault();
     setError('');
 
+    if (!complaintType) {
+      setError('Please choose a complaint category.');
+      return;
+    }
+
+    const resolvedComplaintType =
+      complaintType === 'Other' ? customComplaintType.trim() : complaintType;
+
+    if (complaintType === 'Other' && !resolvedComplaintType) {
+      setError('Please specify the complaint type.');
+      return;
+    }
+
     if (!description.trim()) {
       setError('Enter a description of your complaint.');
       return;
@@ -92,14 +102,16 @@ export function SubmitComplaintPage() {
     try {
       const [created] = await Promise.all([
         addComplaint({
-          residentName: user?.name ?? 'Maria Santos',
+          residentName: user?.name ?? 'Resident',
           barangay,
-          complaintType,
+          complaintType: resolvedComplaintType,
           description,
           images: photos,
         }),
         new Promise((resolve) => window.setTimeout(resolve, 550)),
       ]);
+      setComplaintType('');
+      setCustomComplaintType('');
       setDescription('');
       setPhotos([]);
       setSubmittedId(created.id);
@@ -165,9 +177,15 @@ export function SubmitComplaintPage() {
                   <select
                     id="complaint-type"
                     value={complaintType}
-                    onChange={(event) => setComplaintType(event.target.value)}
+                    onChange={(event) => {
+                      const next = event.target.value;
+                      setComplaintType(next);
+                      if (next !== 'Other') setCustomComplaintType('');
+                      if (error) setError('');
+                    }}
                     className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
                   >
+                    <option value="">Choose a category</option>
                     {COMPLAINT_TYPES.map((type) => (
                       <option key={type} value={type}>
                         {type}
@@ -176,6 +194,29 @@ export function SubmitComplaintPage() {
                   </select>
                 </div>
               </div>
+
+              {complaintType === 'Other' && (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="custom-complaint-type"
+                    className="block text-xs font-medium text-slate-700"
+                  >
+                    Specify Complaint Type{' '}
+                    <span className="text-[#1449a8]">*</span>
+                  </label>
+                  <input
+                    id="custom-complaint-type"
+                    type="text"
+                    value={customComplaintType}
+                    onChange={(event) => {
+                      setCustomComplaintType(event.target.value);
+                      if (error) setError('');
+                    }}
+                    placeholder="Type the kind of complaint (e.g., Stray Animals, Water Supply)..."
+                    className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+                  />
+                </div>
+              )}
 
               <div className="space-y-1.5">
                 <label

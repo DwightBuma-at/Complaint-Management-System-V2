@@ -18,6 +18,9 @@ backend/.env.local
 npm-debug.log*
 *.log
 
+# Runtime local data
+backend/data/
+
 # OS / Editor
 .DS_Store
 Thumbs.db

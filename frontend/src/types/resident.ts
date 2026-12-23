@@ -9,6 +9,7 @@ export interface Resident {
   nationality: string;
   phoneNumber: string;
   email: string;
+  password?: string;
   houseLot: string;
   barangay: string;
   civilStatus: CivilStatus;

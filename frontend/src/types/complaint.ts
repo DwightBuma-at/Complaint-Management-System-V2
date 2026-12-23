@@ -8,6 +8,11 @@ export type ComplaintStatus =
 
 export const MAX_COMPLAINT_PHOTOS = 3;
 
+export interface ComplaintStatusHistoryEntry {
+  status: ComplaintStatus;
+  timestamp: string;
+}
+
 export interface Complaint {
   id: string;
   timestamp: string;
@@ -19,6 +24,7 @@ export interface Complaint {
   status: ComplaintStatus;
   rejectionReason?: string;
   resolvedAt?: number;
+  statusHistory?: ComplaintStatusHistoryEntry[];
 }
 
 export interface ComplaintAction {
@@ -101,7 +107,9 @@ export const COMPLAINT_NEXT_ACTIONS: Record<
     },
   ],
   RESOLVED: [],
-  ENDORSED: [],
+  ENDORSED: [
+    { nextStatus: 'RESOLVED', label: 'Mark as Resolved', variant: 'primary' },
+  ],
   REJECTED: [],
 };
 

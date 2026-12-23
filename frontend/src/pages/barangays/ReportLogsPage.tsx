@@ -1,5 +1,6 @@
-import { Eye, FileDown, Search } from 'lucide-react';
+import { Clock, Eye, FileDown, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { ComplaintTimelineModal } from '../../components/modals/ComplaintTimelineModal';
 import { ComplaintViewModal } from '../../components/modals/ComplaintViewModal';
 import { ExportReportLogsModal } from '../../components/modals/ExportReportLogsModal';
 import { useComplaints } from '../../hooks/useComplaints';
@@ -25,11 +26,17 @@ export function ReportLogsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
+  const [timelineLogId, setTimelineLogId] = useState<string | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
   const selectedLog = useMemo(
     () => reportLogs.find((item) => item.id === selectedLogId) ?? null,
     [reportLogs, selectedLogId]
+  );
+
+  const timelineLog = useMemo(
+    () => reportLogs.find((item) => item.id === timelineLogId) ?? null,
+    [reportLogs, timelineLogId]
   );
 
   const filteredLogs = useMemo(() => {
@@ -164,15 +171,31 @@ export function ReportLogsPage() {
                           </button>
                         </td>
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusConfig.badgeClass}`}
-                          >
+                          <div className="inline-flex items-center gap-1.5">
                             <span
-                              aria-hidden="true"
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusConfig.dotClass}`}
-                            />
-                            {statusConfig.label}
-                          </span>
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusConfig.badgeClass}`}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusConfig.dotClass}`}
+                              />
+                              {statusConfig.label}
+                            </span>
+                            {log.status === 'RESOLVED' && (
+                              <button
+                                type="button"
+                                onClick={() => setTimelineLogId(log.id)}
+                                title="View process timeline"
+                                aria-label={`View process timeline for ${log.id}`}
+                                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-[#1449a8] hover:text-[#1449a8]"
+                              >
+                                <Clock
+                                  aria-hidden="true"
+                                  className="h-3.5 w-3.5"
+                                />
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -220,6 +243,11 @@ export function ReportLogsPage() {
       <ComplaintViewModal
         complaint={selectedLog}
         onClose={() => setSelectedLogId(null)}
+      />
+
+      <ComplaintTimelineModal
+        complaint={timelineLog}
+        onClose={() => setTimelineLogId(null)}
       />
 
       <ExportReportLogsModal

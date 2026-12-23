@@ -8,41 +8,37 @@ import {
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Modal } from '../../components/modals/Modal';
+import { DAVAO_CITY_BARANGAYS } from '../../components/ui/BarangaySelect';
 import { Button } from '../../components/ui/Button';
 import { useAuth } from '../../hooks/useAuth';
 import { MainLayout } from '../../layouts/MainLayout';
+import { api, getApiErrorMessage } from '../../services/api';
+import type { User } from '../../types/auth';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const RESIDENT_BARANGAY_KEY = 'cms_resident_barangay';
-
-const DAVAO_BARANGAYS = [
-  'Barangay 76-A Bucana',
-  'Barangay Matina Crossing',
-  'Barangay Buhangin Proper',
-  'Barangay Talomo Proper',
-  'Barangay Maa',
-  'Barangay Toril Proper',
-];
 
 export function ResidentSettingsPage() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
+  const meta = user?.metadata ?? {};
 
-  const [fullName, setFullName] = useState(user?.name ?? 'Maria Santos');
-  const [phoneNumber, setPhoneNumber] = useState('0917 482 1934');
-  const [houseLot, setHouseLot] = useState('Blk 4 Lot 12, Purok 4');
-  const [barangay, setBarangay] = useState(
-    () =>
-      window.sessionStorage.getItem(RESIDENT_BARANGAY_KEY) ||
-      'Barangay 76-A Bucana'
+  const [fullName, setFullName] = useState(user?.name ?? '');
+  const [phoneNumber, setPhoneNumber] = useState(
+    String(meta.phoneNumber ?? '')
   );
-  const [civilStatus, setCivilStatus] = useState('Married');
+  const [houseLot, setHouseLot] = useState(String(meta.houseLot ?? ''));
+  const [barangay, setBarangay] = useState(String(meta.barangay ?? ''));
+  const [civilStatus, setCivilStatus] = useState(
+    String(meta.civilStatus ?? '')
+  );
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileStatus, setProfileStatus] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
 
-  const [email, setEmail] = useState('maria.santos@example.com');
+  const [email, setEmail] = useState(
+    String(meta.email ?? user?.username ?? '')
+  );
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const [nextEmail, setNextEmail] = useState('');
   const [emailPassword, setEmailPassword] = useState('');
@@ -60,28 +56,41 @@ export function ResidentSettingsPage() {
   const [passwordError, setPasswordError] = useState('');
   const [isSavingPassword, setIsSavingPassword] = useState(false);
 
-  function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
+  async function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setProfileStatus(null);
 
-    if (!fullName.trim()) {
+    const trimmedName = fullName.trim();
+    if (!trimmedName) {
       setProfileStatus({ type: 'error', text: 'Full name is required.' });
       return;
     }
 
     setIsSavingProfile(true);
-    window.setTimeout(() => {
-      try {
-        window.sessionStorage.setItem(RESIDENT_BARANGAY_KEY, barangay);
-      } catch {
-        // Ignore storage errors
-      }
-      setIsSavingProfile(false);
+    try {
+      const res = await api.patch<{ user: User }>('/auth/me', {
+        name: trimmedName,
+        metadata: {
+          phoneNumber: phoneNumber.trim(),
+          houseLot: houseLot.trim(),
+          barangay,
+          civilStatus,
+        },
+      });
+      updateUser(res.data.user);
+      setFullName(res.data.user.name);
       setProfileStatus({ type: 'success', text: 'Profile details saved.' });
-    }, 450);
+    } catch (err) {
+      setProfileStatus({
+        type: 'error',
+        text: getApiErrorMessage(err, 'Unable to save profile details.'),
+      });
+    } finally {
+      setIsSavingProfile(false);
+    }
   }
 
-  function handleSaveEmail(event: FormEvent<HTMLFormElement>) {
+  async function handleSaveEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setEmailError('');
 
@@ -96,15 +105,25 @@ export function ResidentSettingsPage() {
     }
 
     setIsSavingEmail(true);
-    window.setTimeout(() => {
-      setEmail(trimmed);
-      setIsSavingEmail(false);
+    try {
+      const res = await api.patch<{ user: User }>('/auth/me/email', {
+        email: trimmed,
+        currentPassword: emailPassword,
+      });
+      updateUser(res.data.user);
+      setEmail(res.data.user.username);
       setIsEmailModalOpen(false);
       setCredentialsMessage('Email address updated.');
-    }, 500);
+    } catch (err) {
+      setEmailError(
+        getApiErrorMessage(err, 'Unable to update email address.')
+      );
+    } finally {
+      setIsSavingEmail(false);
+    }
   }
 
-  function handleSavePassword(event: FormEvent<HTMLFormElement>) {
+  async function handleSavePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPasswordError('');
 
@@ -122,18 +141,25 @@ export function ResidentSettingsPage() {
     }
 
     setIsSavingPassword(true);
-    window.setTimeout(() => {
-      setIsSavingPassword(false);
+    try {
+      await api.patch('/auth/me/password', {
+        currentPassword,
+        newPassword,
+      });
       setIsPasswordModalOpen(false);
       setCredentialsMessage('Password updated successfully.');
-    }, 500);
+    } catch (err) {
+      setPasswordError(getApiErrorMessage(err, 'Unable to update password.'));
+    } finally {
+      setIsSavingPassword(false);
+    }
   }
 
   return (
     <MainLayout title="Settings" portalLabel="Resident Portal">
-      <div className="mx-auto w-full max-w-4xl space-y-6">
+      <div className="grid w-full items-start gap-6 lg:grid-cols-12">
         {/* Login & Security */}
-        <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+        <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white lg:col-span-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 px-5 py-3.5">
             <div>
               <h2 className="text-sm font-semibold text-slate-950">
@@ -155,16 +181,16 @@ export function ResidentSettingsPage() {
             <div className="grid gap-4 bg-slate-50/60 px-5 py-3.5 text-sm sm:grid-cols-3">
               <div>
                 <p className="text-xs text-slate-500">Resident ID</p>
-                <p className="font-medium text-slate-950">RID-1</p>
+                <p className="font-medium text-slate-950">{user?.id ?? '—'}</p>
               </div>
               <div>
                 <p className="text-xs text-slate-500">Barangay</p>
-                <p className="font-medium text-slate-950">{barangay}</p>
+                <p className="font-medium text-slate-950">{barangay || '—'}</p>
               </div>
               <div>
                 <p className="text-xs text-slate-500">Username</p>
                 <p className="font-medium text-slate-950">
-                  @{user?.username ?? 'resident'}
+                  {user?.username ? `@${user.username}` : '—'}
                 </p>
               </div>
             </div>
@@ -179,7 +205,9 @@ export function ResidentSettingsPage() {
                   <p className="text-xs font-medium text-slate-500">
                     Email Address
                   </p>
-                  <p className="text-sm font-medium text-slate-950">{email}</p>
+                  <p className="text-sm font-medium text-slate-950">
+                    {email || 'Not set'}
+                  </p>
                 </div>
               </div>
 
@@ -229,7 +257,7 @@ export function ResidentSettingsPage() {
         </section>
 
         {/* Resident Profile */}
-        <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+        <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white lg:col-span-7">
           <div className="border-b border-slate-200/80 px-5 py-3.5">
             <h2 className="text-sm font-semibold text-slate-950">
               Resident Profile
@@ -270,9 +298,14 @@ export function ResidentSettingsPage() {
                 <input
                   id="res-phone"
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={11}
                   value={phoneNumber}
                   onChange={(event) => {
-                    setPhoneNumber(event.target.value);
+                    const digitsOnly = event.target.value
+                      .replace(/\D/g, '')
+                      .slice(0, 11);
+                    setPhoneNumber(digitsOnly);
                     setProfileStatus(null);
                   }}
                   className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
@@ -314,9 +347,10 @@ export function ResidentSettingsPage() {
                   }}
                   className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
                 >
-                  {DAVAO_BARANGAYS.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
+                  <option value="">Select barangay</option>
+                  {DAVAO_CITY_BARANGAYS.map((item) => (
+                    <option key={item.id} value={item.name}>
+                      {item.name}
                     </option>
                   ))}
                 </select>
@@ -338,6 +372,7 @@ export function ResidentSettingsPage() {
                   }}
                   className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
                 >
+                  <option value="">Select status</option>
                   <option value="Single">Single</option>
                   <option value="Married">Married</option>
                   <option value="Widowed">Widowed</option>

@@ -5,7 +5,6 @@ import {
   Eye,
   FilePlus2,
   LayoutGrid,
-  ScrollText,
   Settings,
   Shield,
   Users,
@@ -33,10 +32,22 @@ export const BARANGAY_NAV_ITEMS: SidebarNavItem[] = [
 ];
 
 export const SUPERADMIN_NAV_ITEMS: SidebarNavItem[] = [
-  { label: 'Overview', to: '/superadmin', icon: LayoutGrid, end: true },
-  { label: 'Barangays', to: '/superadmin/barangays', icon: Building2 },
-  { label: 'Admins', to: '/superadmin/admins', icon: Shield },
-  { label: 'Audit Logs', to: '/superadmin/audit-logs', icon: ScrollText },
+  { label: 'Dashboard', to: '/superadmin', icon: LayoutGrid, end: true },
+  {
+    label: 'Registration',
+    to: '/superadmin/registration',
+    icon: Building2,
+  },
+  {
+    label: 'Barangay Management',
+    to: '/superadmin/barangays',
+    icon: Shield,
+  },
+  {
+    label: 'Resident Management',
+    to: '/superadmin/residents',
+    icon: Users,
+  },
   { label: 'Settings', to: '/superadmin/settings', icon: Settings },
 ];
 

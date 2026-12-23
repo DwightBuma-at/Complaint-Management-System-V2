@@ -253,15 +253,9 @@ export function LoginPage() {
             </p>
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span>Barangay Admin</span>
+                <span>Super Admin</span>
                 <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 ring-1 ring-slate-200">
-                  barangay / admin123
-                </code>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span>Resident</span>
-                <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 ring-1 ring-slate-200">
-                  resident / admin123
+                  superadmin / admin123
                 </code>
               </div>
             </div>

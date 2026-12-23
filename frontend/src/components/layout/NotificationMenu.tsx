@@ -1,6 +1,9 @@
 import { Bell, CheckCheck, ClipboardList, UserPlus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useAuth } from '../../hooks/useAuth';
+import { useComplaints } from '../../hooks/useComplaints';
+import { api } from '../../services/api';
 
 interface NotificationItem {
   id: string;
@@ -12,68 +15,37 @@ interface NotificationItem {
   read: boolean;
 }
 
-const READ_NOTIFS_KEY = 'cms_read_notifications';
-
-function getInitialReadIds(): Set<string> {
-  try {
-    const raw = window.sessionStorage.getItem(READ_NOTIFS_KEY);
-    if (!raw) return new Set();
-    return new Set(JSON.parse(raw) as string[]);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveReadIds(ids: Set<string>) {
-  try {
-    window.sessionStorage.setItem(READ_NOTIFS_KEY, JSON.stringify([...ids]));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-// Dev-only placeholder notifications until connected to the backend API.
-const INITIAL_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: 'notif-1',
-    type: 'complaint',
-    title: 'New complaint submitted',
-    description: 'CID-1 — Maria Santos reported Drainage & Flooding.',
-    timestamp: '5m ago',
-    to: '/barangays/complaints?view=CID-1',
-    read: false,
-  },
-  {
-    id: 'notif-2',
-    type: 'complaint',
-    title: 'New complaint submitted',
-    description: 'CID-2 — Juan Dela Cruz reported Street Lighting.',
-    timestamp: '1h ago',
-    to: '/barangays/complaints?view=CID-2',
-    read: false,
-  },
-  {
-    id: 'notif-3',
-    type: 'resident',
-    title: 'New resident registration',
-    description: 'RID-1 — Maria Santos registered in Barangay 76-A Bucana.',
-    timestamp: '2h ago',
-    to: '/barangays/residents',
-    read: false,
-  },
-];
-
 export function NotificationMenu() {
   const navigate = useNavigate();
-  const [notifications, setNotifications] = useState<NotificationItem[]>(() => {
-    const readIds = getInitialReadIds();
-    return INITIAL_NOTIFICATIONS.map((item) => ({
-      ...item,
-      read: item.read || readIds.has(item.id),
-    }));
-  });
+  const { user } = useAuth();
+  const { complaints, reportLogs } = useComplaints();
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const fetchNotifications = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await api.get<{ notifications: NotificationItem[] }>(
+        '/notifications'
+      );
+      setNotifications(res.data.notifications ?? []);
+    } catch {
+      // Ignore transient network errors
+    }
+  }, [user]);
+
+  useEffect(() => {
+    void fetchNotifications();
+  }, [fetchNotifications, complaints, reportLogs]);
+
+  useEffect(() => {
+    if (!user) return;
+    const interval = window.setInterval(() => {
+      void fetchNotifications();
+    }, 5000);
+    return () => window.clearInterval(interval);
+  }, [user, fetchNotifications]);
 
   const unreadCount = notifications.filter((item) => !item.read).length;
 
@@ -100,20 +72,25 @@ export function NotificationMenu() {
     };
   }, [isOpen]);
 
-  function handleMarkAllRead() {
-    const nextIds = new Set(notifications.map((item) => item.id));
-    saveReadIds(nextIds);
+  async function handleMarkAllRead() {
     setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
+    try {
+      await api.patch('/notifications/read-all');
+    } catch {
+      // Ignore errors
+    }
   }
 
-  function handleSelectNotification(item: NotificationItem) {
-    const readIds = getInitialReadIds();
-    readIds.add(item.id);
-    saveReadIds(readIds);
+  async function handleSelectNotification(item: NotificationItem) {
     setNotifications((prev) =>
       prev.map((n) => (n.id === item.id ? { ...n, read: true } : n))
     );
     setIsOpen(false);
+    try {
+      await api.patch(`/notifications/${item.id}/read`);
+    } catch {
+      // Ignore errors
+    }
     navigate(item.to);
   }
 
@@ -166,7 +143,7 @@ export function NotificationMenu() {
             {unreadCount > 0 && (
               <button
                 type="button"
-                onClick={handleMarkAllRead}
+                onClick={() => void handleMarkAllRead()}
                 className="inline-flex items-center gap-1 text-xs font-medium text-[#1449a8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
               >
                 <CheckCheck aria-hidden="true" className="h-3.5 w-3.5" />
@@ -190,7 +167,7 @@ export function NotificationMenu() {
                     key={item.id}
                     type="button"
                     role="menuitem"
-                    onClick={() => handleSelectNotification(item)}
+                    onClick={() => void handleSelectNotification(item)}
                     className={`flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#1449a8] ${
                       item.read ? 'bg-white' : 'bg-[#f6f9ff]'
                     }`}

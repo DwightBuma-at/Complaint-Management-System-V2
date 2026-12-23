@@ -2,15 +2,20 @@ import { MainLayout } from '../../layouts/MainLayout';
 
 export function SuperAdminPage() {
   return (
-    <MainLayout>
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-          Super Admin
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Super admin module placeholder.
-        </p>
-      </section>
+    <MainLayout title="Dashboard" portalLabel="Super Admin">
+      <div className="flex flex-1 flex-col">
+        <section className="flex flex-1 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+          <div className="border-b border-slate-200/80 px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-slate-950">Dashboard</h2>
+            <p className="text-xs text-slate-500">
+              System-wide overview for Davao City Barangay Complaint Management.
+            </p>
+          </div>
+          <div className="flex flex-1 items-center justify-center p-8 text-xs text-slate-500">
+            No dashboard metrics yet.
+          </div>
+        </section>
+      </div>
     </MainLayout>
   );
 }

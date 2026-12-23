@@ -238,7 +238,12 @@ export function Sidebar({
                     {user?.name ?? 'Barangay Admin'}
                   </p>
                   <p className="truncate text-[11px] text-slate-400">
-                    @{user?.username ?? 'barangay'}
+                    {user?.role?.toLowerCase() === 'barangay' ||
+                    user?.role?.toLowerCase() === 'barangay_admin'
+                      ? 'Admin Interface'
+                      : user?.username?.includes('@')
+                        ? user.username
+                        : `@${user?.username ?? 'user'}`}
                   </p>
                 </div>
               </div>

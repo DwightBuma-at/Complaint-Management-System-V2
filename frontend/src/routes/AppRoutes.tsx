@@ -9,7 +9,11 @@ import { ResidentReportLogsPage } from '../pages/residents/ResidentReportLogsPag
 import { ResidentSettingsPage } from '../pages/residents/ResidentSettingsPage';
 import { SubmitComplaintPage } from '../pages/residents/SubmitComplaintPage';
 import { ViewComplaintsPage } from '../pages/residents/ViewComplaintsPage';
+import { BarangayManagementPage } from '../pages/superadmin/BarangayManagementPage';
+import { RegisterBarangayPage } from '../pages/superadmin/RegisterBarangayPage';
+import { ResidentManagementPage } from '../pages/superadmin/ResidentManagementPage';
 import { SuperAdminPage } from '../pages/superadmin/SuperAdminPage';
+import { SuperAdminSettingsPage } from '../pages/superadmin/SuperAdminSettingsPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 export function AppRoutes() {
@@ -18,6 +22,22 @@ export function AppRoutes() {
       <Route path="/" element={<LoginPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/superadmin" element={<SuperAdminPage />} />
+        <Route
+          path="/superadmin/registration"
+          element={<RegisterBarangayPage />}
+        />
+        <Route
+          path="/superadmin/barangays"
+          element={<BarangayManagementPage />}
+        />
+        <Route
+          path="/superadmin/residents"
+          element={<ResidentManagementPage />}
+        />
+        <Route
+          path="/superadmin/settings"
+          element={<SuperAdminSettingsPage />}
+        />
         <Route path="/residents" element={<SubmitComplaintPage />} />
         <Route path="/residents/complaints" element={<ViewComplaintsPage />} />
         <Route path="/residents/reports" element={<ResidentReportLogsPage />} />

@@ -1,5 +1,6 @@
-import { Eye, Search } from 'lucide-react';
+import { Clock, Eye, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { ComplaintTimelineModal } from '../../components/modals/ComplaintTimelineModal';
 import { ComplaintViewModal } from '../../components/modals/ComplaintViewModal';
 import { useAuth } from '../../hooks/useAuth';
 import { useComplaints } from '../../hooks/useComplaints';
@@ -10,22 +11,37 @@ const PAGE_SIZE = 10;
 
 export function ResidentReportLogsPage() {
   const { user } = useAuth();
-  const { reportLogs } = useComplaints();
+  const { complaints, reportLogs } = useComplaints();
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [timelineId, setTimelineId] = useState<string | null>(null);
 
   const myLogs = useMemo(() => {
     const residentName = (user?.name ?? '').trim().toLowerCase();
-    if (!residentName) return reportLogs;
-    return reportLogs.filter(
-      (item) => item.residentName.trim().toLowerCase() === residentName
-    );
-  }, [reportLogs, user?.name]);
+    const seenIds = new Set<string>();
+    const combined = [
+      ...complaints.filter(
+        (item) => item.status === 'RESOLVED' || item.status === 'REJECTED'
+      ),
+      ...reportLogs,
+    ].filter((item) => {
+      if (seenIds.has(item.id)) return false;
+      seenIds.add(item.id);
+      if (!residentName) return true;
+      return item.residentName.trim().toLowerCase() === residentName;
+    });
+    return combined;
+  }, [complaints, reportLogs, user?.name]);
 
   const selectedComplaint = useMemo(
     () => myLogs.find((item) => item.id === selectedId) ?? null,
     [myLogs, selectedId]
+  );
+
+  const timelineComplaint = useMemo(
+    () => myLogs.find((item) => item.id === timelineId) ?? null,
+    [myLogs, timelineId]
   );
 
   const filtered = useMemo(() => {
@@ -144,15 +160,31 @@ export function ResidentReportLogsPage() {
                           </button>
                         </td>
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusConfig.badgeClass}`}
-                          >
+                          <div className="inline-flex items-center gap-1.5">
                             <span
-                              aria-hidden="true"
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusConfig.dotClass}`}
-                            />
-                            {label}
-                          </span>
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusConfig.badgeClass}`}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusConfig.dotClass}`}
+                              />
+                              {label}
+                            </span>
+                            {item.status === 'RESOLVED' && (
+                              <button
+                                type="button"
+                                onClick={() => setTimelineId(item.id)}
+                                title="View process timeline"
+                                aria-label={`View process timeline for ${item.id}`}
+                                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-[#1449a8] hover:text-[#1449a8]"
+                              >
+                                <Clock
+                                  aria-hidden="true"
+                                  className="h-3.5 w-3.5"
+                                />
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -200,6 +232,11 @@ export function ResidentReportLogsPage() {
       <ComplaintViewModal
         complaint={selectedComplaint}
         onClose={() => setSelectedId(null)}
+      />
+
+      <ComplaintTimelineModal
+        complaint={timelineComplaint}
+        onClose={() => setTimelineId(null)}
       />
     </MainLayout>
   );

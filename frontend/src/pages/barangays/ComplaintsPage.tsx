@@ -1,6 +1,7 @@
-import { Eye, Search } from 'lucide-react';
+import { Clock, Eye, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { ComplaintTimelineModal } from '../../components/modals/ComplaintTimelineModal';
 import { ComplaintViewModal } from '../../components/modals/ComplaintViewModal';
 import { RejectComplaintModal } from '../../components/modals/RejectComplaintModal';
 import { ActionDropdown } from '../../components/ui/ActionDropdown';
@@ -27,6 +28,12 @@ export function ComplaintsPage() {
   const [rejectingComplaintId, setRejectingComplaintId] = useState<
     string | null
   >(null);
+  const [timelineId, setTimelineId] = useState<string | null>(null);
+
+  const timelineComplaint = useMemo(
+    () => complaints.find((item) => item.id === timelineId) ?? null,
+    [complaints, timelineId]
+  );
 
   const activeViewId = selectedComplaintId ?? searchParams.get('view');
 
@@ -249,15 +256,31 @@ export function ComplaintsPage() {
                           </button>
                         </td>
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusConfig.badgeClass}`}
-                          >
+                          <div className="inline-flex items-center gap-1.5">
                             <span
-                              aria-hidden="true"
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusConfig.dotClass}`}
-                            />
-                            {statusConfig.label}
-                          </span>
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusConfig.badgeClass}`}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusConfig.dotClass}`}
+                              />
+                              {statusConfig.label}
+                            </span>
+                            {complaint.status === 'RESOLVED' && (
+                              <button
+                                type="button"
+                                onClick={() => setTimelineId(complaint.id)}
+                                title="View process timeline"
+                                aria-label={`View process timeline for ${complaint.id}`}
+                                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-[#1449a8] hover:text-[#1449a8]"
+                              >
+                                <Clock
+                                  aria-hidden="true"
+                                  className="h-3.5 w-3.5"
+                                />
+                              </button>
+                            )}
+                          </div>
                         </td>
                         <td className="px-5 py-3.5 whitespace-nowrap">
                           <ActionDropdown
@@ -318,6 +341,11 @@ export function ComplaintsPage() {
       <ComplaintViewModal
         complaint={selectedComplaint}
         onClose={handleCloseViewModal}
+      />
+
+      <ComplaintTimelineModal
+        complaint={timelineComplaint}
+        onClose={() => setTimelineId(null)}
       />
 
       <RejectComplaintModal

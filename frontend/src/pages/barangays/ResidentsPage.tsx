@@ -1,70 +1,29 @@
 import { Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MainLayout } from '../../layouts/MainLayout';
+import { api } from '../../services/api';
 import type { Resident } from '../../types/resident';
-
-// Dev-only placeholder data until the resident registration API is connected.
-const INITIAL_RESIDENTS: Resident[] = [
-  {
-    id: 'RID-1',
-    dateRegistered: 'Dec 23, 2026',
-    fullName: 'Maria Santos',
-    age: 34,
-    gender: 'Female',
-    nationality: 'Filipino',
-    phoneNumber: '0917 482 1934',
-    email: 'maria.santos@example.com',
-    houseLot: 'Blk 4 Lot 12, Purok 4',
-    barangay: 'Barangay 76-A Bucana',
-    civilStatus: 'Married',
-  },
-  {
-    id: 'RID-2',
-    dateRegistered: 'Dec 22, 2026',
-    fullName: 'Juan Dela Cruz',
-    age: 41,
-    gender: 'Male',
-    nationality: 'Filipino',
-    phoneNumber: '0918 653 2810',
-    email: 'juan.delacruz@example.com',
-    houseLot: 'Blk 2 Lot 8, Tulip Drive',
-    barangay: 'Barangay 76-A Bucana',
-    civilStatus: 'Married',
-  },
-  {
-    id: 'RID-3',
-    dateRegistered: 'Dec 21, 2026',
-    fullName: 'Elena Reyes',
-    age: 28,
-    gender: 'Female',
-    nationality: 'Filipino',
-    phoneNumber: '0927 319 4405',
-    email: 'elena.reyes@example.com',
-    houseLot: 'Lot 19, Purok 2',
-    barangay: 'Barangay 76-A Bucana',
-    civilStatus: 'Single',
-  },
-  {
-    id: 'RID-4',
-    dateRegistered: 'Dec 20, 2026',
-    fullName: 'Roberto Villanueva',
-    age: 52,
-    gender: 'Male',
-    nationality: 'Filipino',
-    phoneNumber: '0995 741 6208',
-    email: 'roberto.v@example.com',
-    houseLot: 'Blk 8 Lot 3, Phase 1',
-    barangay: 'Barangay 76-A Bucana',
-    civilStatus: 'Widowed',
-  },
-];
 
 const PAGE_SIZE = 10;
 
 export function BarangayResidentsPage() {
-  const [residents] = useState<Resident[]>(INITIAL_RESIDENTS);
+  const [residents, setResidents] = useState<Resident[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get<{ residents: Resident[] }>('/auth/residents')
+      .then((res) => {
+        if (!active) return;
+        setResidents(res.data.residents ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredResidents = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -101,7 +60,7 @@ export function BarangayResidentsPage() {
         {/* Main Residents table card */}
         <section className="flex flex-1 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white">
           {/* Search toolbar */}
-          <div className="border-b border-slate-200/80 px-5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-3">
             <div className="relative w-full sm:max-w-xs">
               <Search
                 aria-hidden="true"
@@ -118,6 +77,15 @@ export function BarangayResidentsPage() {
                 aria-label="Search residents"
                 className="block h-9 w-full rounded-md border border-slate-300 bg-white ps-8.5 pe-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
               />
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 tabular-nums">
+              <span className="font-semibold text-slate-950">
+                {residents.length}
+              </span>
+              <span>
+                {residents.length === 1 ? 'Resident' : 'Residents'}
+              </span>
             </div>
           </div>
 

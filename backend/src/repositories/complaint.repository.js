@@ -1,97 +1,71 @@
-const TWO_MINUTES_MS = 2 * 60 * 1000;
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createNotification } from './notification.repository.js';
 
-function createSamplePhoto(label) {
-  return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'><rect width='640' height='360' fill='%23eef3fb'/><rect x='24' y='24' width='592' height='312' rx='12' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='2'/><text x='320' y='175' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='600' fill='%231449a8'>${encodeURIComponent(label)}</text><text x='320' y='203' text-anchor='middle' font-family='sans-serif' font-size='13' fill='%2364748b'>Sample placeholder image (dev only)</text></svg>`;
+const TWO_MINUTES_MS = 2 * 60 * 1000;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DATA_FILE = path.resolve(__dirname, '../../data/complaints.json');
+
+const STATUS_LABELS = {
+  PENDING: 'Pending',
+  UNDER_REVIEW: 'Under Review',
+  IN_PROGRESS: 'In Progress',
+  RESOLVED: 'Resolved',
+  ENDORSED: 'Endorsed',
+  REJECTED: 'Rejected',
+};
+
+let nextIdNumber = 1;
+let activeComplaints = [];
+let archivedReportLogs = [];
+
+function loadComplaints() {
+  try {
+    if (!fs.existsSync(DATA_FILE)) return;
+    const raw = fs.readFileSync(DATA_FILE, 'utf8');
+    const saved = JSON.parse(raw);
+    if (saved && typeof saved === 'object') {
+      if (typeof saved.nextIdNumber === 'number') {
+        nextIdNumber = saved.nextIdNumber;
+      }
+      if (Array.isArray(saved.activeComplaints)) {
+        activeComplaints = saved.activeComplaints;
+      }
+      if (Array.isArray(saved.archivedReportLogs)) {
+        archivedReportLogs = saved.archivedReportLogs;
+      }
+    }
+  } catch {
+    // Ignore read errors
+  }
 }
 
-let nextIdNumber = 5;
+function persistComplaints() {
+  try {
+    const dir = path.dirname(DATA_FILE);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    fs.writeFileSync(
+      DATA_FILE,
+      JSON.stringify(
+        { nextIdNumber, activeComplaints, archivedReportLogs },
+        null,
+        2
+      ),
+      'utf8'
+    );
+  } catch {
+    // Ignore write errors
+  }
+}
 
-const activeComplaints = [
-  {
-    id: 'CID-1',
-    timestamp: 'Dec 23, 2026, 2:15 PM',
-    residentName: 'Maria Santos',
-    barangay: 'Barangay 76-A Bucana',
-    complaintType: 'Drainage & Flooding',
-    description:
-      'The street canal along Purok 4 has been clogged with debris for three days, causing water to overflow onto the walkway whenever it rains.',
-    images: [
-      createSamplePhoto('Photo 1 — Clogged Canal'),
-      createSamplePhoto('Photo 2 — Overflowing Walkway'),
-      createSamplePhoto('Photo 3 — Street Corner View'),
-    ],
-    status: 'PENDING',
-  },
-  {
-    id: 'CID-2',
-    timestamp: 'Dec 23, 2026, 10:40 AM',
-    residentName: 'Juan Dela Cruz',
-    barangay: 'Barangay 76-A Bucana',
-    complaintType: 'Street Lighting',
-    description:
-      'Two streetlights near the corner of Tulip Drive have been out since last week, making the area very dark for commuters at night.',
-    images: [
-      createSamplePhoto('Photo 1 — Dark Street Corner'),
-      createSamplePhoto('Photo 2 — Broken Lamp Post'),
-    ],
-    status: 'PENDING',
-  },
-  {
-    id: 'CID-3',
-    timestamp: 'Dec 22, 2026, 4:05 PM',
-    residentName: 'Elena Reyes',
-    barangay: 'Barangay 76-A Bucana',
-    complaintType: 'Waste Management',
-    description:
-      'Uncollected garbage bags have been piling up beside the Purok 2 drop-off point since Monday morning.',
-    images: [createSamplePhoto('Photo 1 — Drop-off Point')],
-    status: 'PENDING',
-  },
-  {
-    id: 'CID-4',
-    timestamp: 'Dec 21, 2026, 9:20 AM',
-    residentName: 'Roberto Villanueva',
-    barangay: 'Barangay 76-A Bucana',
-    complaintType: 'Noise Disturbance',
-    description:
-      'Loud videoke past 10:00 PM has been occurring repeatedly near Block 8 residential compound.',
-    images: [],
-    status: 'PENDING',
-  },
-];
-
-const archivedReportLogs = [
-  {
-    id: 'CID-101',
-    timestamp: 'Dec 20, 2026, 3:45 PM',
-    residentName: 'Carlos Mendoza',
-    barangay: 'Barangay 76-A Bucana',
-    complaintType: 'Waste Management',
-    description:
-      'Uncollected trash bags beside Purok 5 corner. Cleared by barangay sanitation team.',
-    images: [
-      createSamplePhoto('Photo 1 — Before Clearing'),
-      createSamplePhoto('Photo 2 — After Clearing'),
-    ],
-    status: 'RESOLVED',
-  },
-  {
-    id: 'CID-102',
-    timestamp: 'Dec 19, 2026, 11:10 AM',
-    residentName: 'Liza Aquino',
-    barangay: 'Barangay 76-A Bucana',
-    complaintType: 'Illegal Parking',
-    description:
-      'Duplicate submission for an already closed report outside barangay jurisdiction.',
-    images: [],
-    status: 'REJECTED',
-    rejectionReason:
-      'Duplicate report and location falls outside Barangay 76-A jurisdiction.',
-  },
-];
+loadComplaints();
 
 function archiveExpiredResolved() {
   const now = Date.now();
+  let changed = false;
   for (let i = activeComplaints.length - 1; i >= 0; i -= 1) {
     const item = activeComplaints[i];
     if (
@@ -101,7 +75,11 @@ function archiveExpiredResolved() {
     ) {
       activeComplaints.splice(i, 1);
       archivedReportLogs.unshift(item);
+      changed = true;
     }
+  }
+  if (changed) {
+    persistComplaints();
   }
 }
 
@@ -113,15 +91,8 @@ export function listComplaintsAndLogs() {
   };
 }
 
-export function createComplaint({
-  residentName,
-  barangay,
-  complaintType,
-  description,
-  images = [],
-}) {
-  const now = new Date();
-  const timestamp = now.toLocaleString('en-PH', {
+function formatTimestamp() {
+  return new Date().toLocaleString('en-PH', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -129,6 +100,16 @@ export function createComplaint({
     minute: '2-digit',
     hour12: true,
   });
+}
+
+export function createComplaint({
+  residentName,
+  barangay,
+  complaintType,
+  description,
+  images = [],
+}) {
+  const timestamp = formatTimestamp();
 
   const created = {
     id: `CID-${nextIdNumber}`,
@@ -139,10 +120,22 @@ export function createComplaint({
     description: description.trim(),
     images: Array.isArray(images) ? images.slice(0, 3) : [],
     status: 'PENDING',
+    statusHistory: [{ status: 'PENDING', timestamp }],
   };
   nextIdNumber += 1;
 
   activeComplaints.unshift(created);
+  persistComplaints();
+
+  createNotification({
+    targetRole: 'barangay',
+    targetBarangay: created.barangay,
+    type: 'complaint',
+    title: 'New complaint submitted',
+    description: `${created.id} — ${created.residentName} reported ${created.complaintType}.`,
+    to: `/barangays/complaints?view=${created.id}`,
+  });
+
   return created;
 }
 
@@ -151,8 +144,30 @@ export function updateComplaintStatus(id, nextStatus) {
   const target = activeComplaints.find((item) => item.id === id);
   if (!target) return null;
 
+  const timestamp = formatTimestamp();
+  if (!Array.isArray(target.statusHistory)) {
+    target.statusHistory = [
+      { status: 'PENDING', timestamp: target.timestamp },
+    ];
+  }
   target.status = nextStatus;
   target.resolvedAt = nextStatus === 'RESOLVED' ? Date.now() : undefined;
+  target.statusHistory.push({ status: nextStatus, timestamp });
+  persistComplaints();
+
+  const label = STATUS_LABELS[nextStatus] ?? nextStatus;
+  createNotification({
+    targetRole: 'resident',
+    targetResidentName: target.residentName,
+    type: 'complaint',
+    title: 'Complaint status updated',
+    description: `${target.id} (${target.complaintType}) is now ${label}.`,
+    to:
+      nextStatus === 'RESOLVED' || nextStatus === 'REJECTED'
+        ? '/residents/reports'
+        : '/residents/complaints',
+  });
+
   return target;
 }
 
@@ -162,8 +177,26 @@ export function rejectComplaint(id, reason) {
   if (index === -1) return null;
 
   const [target] = activeComplaints.splice(index, 1);
+  const timestamp = formatTimestamp();
+  if (!Array.isArray(target.statusHistory)) {
+    target.statusHistory = [
+      { status: 'PENDING', timestamp: target.timestamp },
+    ];
+  }
   target.status = 'REJECTED';
   target.rejectionReason = reason.trim();
+  target.statusHistory.push({ status: 'REJECTED', timestamp });
   archivedReportLogs.unshift(target);
+  persistComplaints();
+
+  createNotification({
+    targetRole: 'resident',
+    targetResidentName: target.residentName,
+    type: 'complaint',
+    title: 'Complaint status updated',
+    description: `${target.id} (${target.complaintType}) is now Rejected.`,
+    to: '/residents/reports',
+  });
+
   return target;
 }
