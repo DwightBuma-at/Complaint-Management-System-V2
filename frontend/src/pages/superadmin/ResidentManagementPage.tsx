@@ -63,7 +63,7 @@ export function ResidentManagementPage() {
       <div className="flex flex-1 flex-col">
         <section className="flex flex-1 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white">
           {/* Search toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-3 sm:px-5">
             <div className="relative w-full sm:max-w-xs">
               <Search
                 aria-hidden="true"
@@ -92,8 +92,87 @@ export function ResidentManagementPage() {
             </div>
           </div>
 
-          {/* Table */}
-          <div className="flex-1 overflow-x-auto">
+          {/* Mobile & portrait-tablet card list */}
+          <div className="flex-1 divide-y divide-slate-200/80 lg:hidden">
+            {paginated.length === 0 ? (
+              <p className="px-4 py-12 text-center text-xs text-slate-500">
+                No registered residents yet.
+              </p>
+            ) : (
+              paginated.map((item) => {
+                const isVisible = visiblePasswordIds.has(item.id);
+                return (
+                  <div key={item.id} className="space-y-2.5 p-4 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-slate-950">
+                          {item.fullName}
+                        </p>
+                        <p className="text-[11px] font-medium text-slate-500 tabular-nums">
+                          {item.id} &bull; {item.barangay}
+                        </p>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                        />
+                        Active
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-slate-700 sm:grid-cols-3">
+                      <div className="col-span-2 min-w-0 sm:col-span-1">
+                        <p className="text-[11px] text-slate-400">Email</p>
+                        <p className="truncate font-medium break-all text-slate-900">
+                          {item.email}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-slate-400">Phone</p>
+                        <p className="truncate font-medium text-slate-900 tabular-nums">
+                          {item.phoneNumber}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-slate-400">Password</p>
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate font-mono text-xs text-slate-900">
+                            {isVisible ? (item.password ?? '—') : '••••••••'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => togglePasswordVisibility(item.id)}
+                            aria-label={
+                              isVisible ? 'Hide password' : 'Show password'
+                            }
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                          >
+                            {isVisible ? (
+                              <EyeOff aria-hidden="true" className="h-3.5 w-3.5" />
+                            ) : (
+                              <Eye aria-hidden="true" className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="col-span-2 min-w-0 sm:col-span-3">
+                        <p className="text-[11px] text-slate-400">
+                          Date Registered
+                        </p>
+                        <p className="text-slate-600 tabular-nums">
+                          {item.dateRegistered}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden flex-1 overflow-x-auto lg:block">
             <table className="min-w-full divide-y divide-slate-200/80 text-left text-[13px]">
               <thead className="bg-slate-50/70 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 <tr className="divide-x divide-slate-200/80">
@@ -206,7 +285,7 @@ export function ResidentManagementPage() {
           </div>
 
           {/* Pagination footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/50 px-5 py-3 text-xs text-slate-600">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/50 px-4 py-3 text-xs text-slate-600 sm:px-5">
             <span className="tabular-nums">
               Showing {showingFrom} to {showingTo} of {filtered.length}{' '}
               {filtered.length === 1 ? 'resident' : 'residents'}

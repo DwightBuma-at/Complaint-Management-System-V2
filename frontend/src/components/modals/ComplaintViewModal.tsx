@@ -47,7 +47,7 @@ function ComplaintViewModalBody({ complaint }: { complaint: Complaint }) {
             />
             <div className="min-w-0">
               <p className="text-xs text-slate-500">Name of Resident</p>
-              <p className="font-medium whitespace-nowrap text-slate-950">
+              <p className="font-medium break-words text-slate-950">
                 {complaint.residentName}
               </p>
             </div>
@@ -60,7 +60,7 @@ function ComplaintViewModalBody({ complaint }: { complaint: Complaint }) {
             />
             <div className="min-w-0">
               <p className="text-xs text-slate-500">District</p>
-              <p className="font-medium whitespace-nowrap text-slate-950">
+              <p className="font-medium break-words text-slate-950">
                 {complaint.barangay}
               </p>
             </div>
@@ -73,7 +73,7 @@ function ComplaintViewModalBody({ complaint }: { complaint: Complaint }) {
             />
             <div className="min-w-0">
               <p className="text-xs text-slate-500">Complaint Type</p>
-              <p className="font-medium whitespace-nowrap text-slate-950">
+              <p className="font-medium break-words text-slate-950">
                 {complaint.complaintType}
               </p>
             </div>
@@ -86,7 +86,7 @@ function ComplaintViewModalBody({ complaint }: { complaint: Complaint }) {
             />
             <div className="min-w-0">
               <p className="text-xs text-slate-500">Timestamp</p>
-              <p className="font-medium whitespace-nowrap text-slate-950 tabular-nums">
+              <p className="font-medium break-words text-slate-950 tabular-nums">
                 {complaint.timestamp}
               </p>
             </div>
@@ -97,7 +97,7 @@ function ComplaintViewModalBody({ complaint }: { complaint: Complaint }) {
           <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
             Description
           </h3>
-          <p className="min-h-[240px] flex-1 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-900">
+          <p className="min-h-[120px] flex-1 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-relaxed break-words text-slate-900 sm:min-h-[180px] lg:min-h-[240px]">
             {complaint.description}
           </p>
         </div>
@@ -127,11 +127,11 @@ function ComplaintViewModalBody({ complaint }: { complaint: Complaint }) {
 
         {currentPhoto ? (
           <div className="flex flex-1 flex-col overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
-            <div className="flex min-h-[480px] flex-1 items-center justify-center p-4">
+            <div className="flex min-h-[220px] flex-1 items-center justify-center p-3 sm:min-h-[340px] sm:p-4 lg:min-h-[460px]">
               <img
                 src={currentPhoto}
                 alt={`Complaint evidence ${safeIndex + 1} of ${photos.length} submitted by ${complaint.residentName}`}
-                className="max-h-[540px] w-full object-contain"
+                className="max-h-[320px] w-full object-contain sm:max-h-[440px] lg:max-h-[540px]"
               />
             </div>
 
@@ -162,7 +162,7 @@ function ComplaintViewModalBody({ complaint }: { complaint: Complaint }) {
             </div>
           </div>
         ) : (
-          <div className="flex min-h-[480px] flex-1 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-12 text-center">
+          <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center sm:min-h-[320px] lg:min-h-[460px]">
             <ImageIcon aria-hidden="true" className="h-6 w-6 text-slate-400" />
             <p className="text-sm font-medium text-slate-600">
               No photos attached

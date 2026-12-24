@@ -126,7 +126,7 @@ export function NotificationMenu() {
       {isOpen && (
         <div
           role="menu"
-          className="absolute end-0 z-50 mt-2 w-80 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg sm:w-96"
+          className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg sm:absolute sm:inset-x-auto sm:top-auto sm:end-0 sm:mt-2 sm:w-96"
         >
           <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3">
             <div className="flex items-center gap-2">

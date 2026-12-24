@@ -128,7 +128,7 @@ export function SubmitComplaintPage() {
     <MainLayout title="Submit a Complaint" portalLabel="Resident Portal">
       <div className="mx-auto w-full max-w-3xl">
         <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
-          <div className="border-b border-slate-200/80 px-5 py-3.5">
+          <div className="border-b border-slate-200/80 px-4 py-3.5 sm:px-5">
             <h2 className="text-sm font-semibold text-slate-950">
               File a District Complaint
             </h2>
@@ -139,7 +139,7 @@ export function SubmitComplaintPage() {
           </div>
 
           <form onSubmit={handleSubmit} noValidate>
-            <div className="space-y-4 p-5">
+            <div className="space-y-4 p-4 sm:p-5">
               {error && (
                 <div
                   role="alert"
@@ -240,7 +240,7 @@ export function SubmitComplaintPage() {
 
               {/* Photo uploader (max 3) */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-1">
                   <label
                     htmlFor="complaint-photos"
                     className="text-xs font-medium text-slate-700"
@@ -262,7 +262,7 @@ export function SubmitComplaintPage() {
                   className="sr-only"
                 />
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {photos.map((src, index) => (
                     <div
                       key={index}
@@ -298,11 +298,11 @@ export function SubmitComplaintPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end border-t border-slate-200/80 bg-slate-50/70 px-5 py-3">
+            <div className="flex items-center justify-end border-t border-slate-200/80 bg-slate-50/70 px-4 py-3 sm:px-5">
               <Button
                 type="submit"
                 isLoading={isSubmitting}
-                className="min-h-9 rounded-md px-4 py-1.5 text-xs font-semibold"
+                className="min-h-9 w-full rounded-md px-4 py-1.5 text-xs font-semibold sm:w-auto"
               >
                 {!isSubmitting && (
                   <Send aria-hidden="true" className="h-3.5 w-3.5" />

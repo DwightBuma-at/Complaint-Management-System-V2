@@ -227,55 +227,55 @@ export function OverviewPage() {
               </span>
             </div>
 
-            <div className="flex flex-1 flex-col justify-end p-3.5">
+            <div className="flex flex-1 flex-col justify-end overflow-x-auto p-3.5">
               {categoryBreakdown.length === 0 ? (
                 <p className="py-8 text-center text-sm text-slate-500">
                   No complaint data yet.
                 </p>
               ) : (
-                <div className="relative flex h-36 items-end justify-between gap-2 border-b border-slate-300 px-2 pt-5">
-                  {/* Subtle horizontal guide lines */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-6 bottom-0 flex flex-col justify-between"
-                  >
-                    <div className="border-t border-dashed border-slate-200" />
-                    <div className="border-t border-dashed border-slate-200" />
-                    <div className="border-t border-dashed border-slate-200" />
-                    <div />
+                <div className="min-w-[340px]">
+                  <div className="relative flex h-36 items-end justify-between gap-2 border-b border-slate-300 px-2 pt-5">
+                    {/* Subtle horizontal guide lines */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-6 bottom-0 flex flex-col justify-between"
+                    >
+                      <div className="border-t border-dashed border-slate-200" />
+                      <div className="border-t border-dashed border-slate-200" />
+                      <div className="border-t border-dashed border-slate-200" />
+                      <div />
+                    </div>
+
+                    {categoryBreakdown.map((item) => (
+                      <div
+                        key={item.category}
+                        className="relative z-10 flex h-full flex-1 flex-col items-center justify-end"
+                      >
+                        <span className="mb-1 text-xs font-semibold text-slate-900 tabular-nums">
+                          {item.count}
+                          <span className="ms-1 hidden text-[10px] font-normal text-slate-500 sm:inline">
+                            ({item.sharePercent}%)
+                          </span>
+                        </span>
+                        <div
+                          style={{ height: `${item.heightPercent}%` }}
+                          className={`w-full max-w-20 ${item.colorClass}`}
+                        />
+                      </div>
+                    ))}
                   </div>
 
-                  {categoryBreakdown.map((item) => (
-                    <div
-                      key={item.category}
-                      className="relative z-10 flex h-full flex-1 flex-col items-center justify-end"
-                    >
-                      <span className="mb-1 text-xs font-semibold text-slate-900 tabular-nums">
-                        {item.count}
-                        <span className="ms-1 hidden text-[10px] font-normal text-slate-500 sm:inline">
-                          ({item.sharePercent}%)
-                        </span>
-                      </span>
-                      <div
-                        style={{ height: `${item.heightPercent}%` }}
-                        className={`w-full max-w-20 ${item.colorClass}`}
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {categoryBreakdown.length > 0 && (
-                <div className="mt-2.5 flex justify-around gap-3">
-                  {categoryBreakdown.map((item) => (
-                    <p
-                      key={item.category}
-                      title={item.category}
-                      className="flex-1 truncate text-center text-[11px] font-medium text-slate-700"
-                    >
-                      {item.category}
-                    </p>
-                  ))}
+                  <div className="mt-2.5 flex justify-around gap-3">
+                    {categoryBreakdown.map((item) => (
+                      <p
+                        key={item.category}
+                        title={item.category}
+                        className="flex-1 truncate text-center text-[11px] font-medium text-slate-700"
+                      >
+                        {item.category}
+                      </p>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -392,7 +392,48 @@ export function OverviewPage() {
               </Link>
             </div>
 
-            <div className="flex-1 overflow-x-auto">
+            {/* Mobile card list */}
+            <div className="flex-1 divide-y divide-slate-200/80 md:hidden">
+              {recentComplaints.length === 0 ? (
+                <p className="px-4 py-10 text-center text-sm text-slate-500">
+                  No active complaints.
+                </p>
+              ) : (
+                recentComplaints.map((item) => {
+                  const statusConfig = COMPLAINT_STATUS_CONFIG[item.status];
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-slate-950">
+                          <span className="font-semibold tabular-nums">
+                            {item.id}
+                          </span>{' '}
+                          &bull; {item.residentName}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                          {item.complaintType}
+                        </p>
+                      </div>
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusConfig.badgeClass}`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`h-1.5 w-1.5 rounded-full ${statusConfig.dotClass}`}
+                        />
+                        {statusConfig.label}
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Desktop & tablet table */}
+            <div className="hidden flex-1 overflow-x-auto md:block">
               <table className="min-w-full divide-y divide-slate-200/80 text-left text-[13px]">
                 <thead className="bg-slate-50/70 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                   <tr className="divide-x divide-slate-200/80">

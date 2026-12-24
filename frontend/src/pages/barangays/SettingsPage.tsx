@@ -204,16 +204,16 @@ export function SettingsPage() {
 
           <div className="divide-y divide-slate-200/80">
             {/* Read-only District / Role / Login ID */}
-            <div className="grid gap-4 bg-slate-50/60 px-5 py-3.5 text-sm sm:grid-cols-3">
-              <div>
+            <div className="grid gap-4 bg-slate-50/60 px-4 py-3.5 text-sm sm:grid-cols-3 sm:px-5">
+              <div className="min-w-0">
                 <p className="text-xs text-slate-500">District</p>
-                <p className="font-medium text-slate-950">
+                <p className="truncate font-medium text-slate-950">
                   {String(meta.barangayName ?? user?.name ?? '—')}
                 </p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-slate-500">Role</p>
-                <p className="font-medium text-slate-950">District Admin</p>
+                <p className="truncate font-medium text-slate-950">District Admin</p>
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-slate-500">Login ID</p>
@@ -224,17 +224,17 @@ export function SettingsPage() {
             </div>
 
             {/* Email row */}
-            <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-              <div className="flex items-start gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
+              <div className="flex min-w-0 items-start gap-3">
                 <Mail
                   aria-hidden="true"
                   className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
                 />
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-medium text-slate-500">
                     Email Address
                   </p>
-                  <p className="text-sm font-medium text-slate-950">{email}</p>
+                  <p className="text-sm font-medium break-all text-slate-950">{email}</p>
                 </div>
               </div>
 
@@ -285,7 +285,7 @@ export function SettingsPage() {
           </div>
 
           <form onSubmit={handleSaveProfile} noValidate>
-            <div className="grid gap-4 p-5 sm:grid-cols-2">
+            <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
               <div className="space-y-1.5">
                 <label
                   htmlFor="settings-full-name"
@@ -382,7 +382,7 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/70 px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/70 px-4 py-3 sm:px-5">
               <div className="text-xs font-medium">
                 {profileStatus?.type === 'error' && (
                   <span className="inline-flex items-center gap-1.5 text-red-700">
@@ -401,7 +401,7 @@ export function SettingsPage() {
               <Button
                 type="submit"
                 isLoading={isSavingProfile}
-                className="min-h-9 rounded-md px-4 py-1.5 text-xs font-semibold"
+                className="min-h-9 w-full rounded-md px-4 py-1.5 text-xs font-semibold sm:w-auto"
               >
                 {isSavingProfile ? 'Saving...' : 'Save Changes'}
               </Button>

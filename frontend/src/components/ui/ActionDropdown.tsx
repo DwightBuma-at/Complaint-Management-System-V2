@@ -65,12 +65,17 @@ export function ActionDropdown({
     if (!isOpen && triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
       const menuWidth = 208;
-      const left = Math.min(
-        rect.left,
-        window.innerWidth - menuWidth - 12
-      );
+      const estimatedMenuHeight = actions.length * 36 + 12;
+      const left = Math.min(rect.left, window.innerWidth - menuWidth - 12);
+      const openUpward =
+        rect.bottom + estimatedMenuHeight + 12 > window.innerHeight &&
+        rect.top - estimatedMenuHeight - 6 > 12;
+      const top = openUpward
+        ? rect.top - estimatedMenuHeight - 6
+        : rect.bottom + 6;
+
       setMenuPos({
-        top: rect.bottom + 6,
+        top: Math.max(12, top),
         left: Math.max(12, left),
       });
     }

@@ -65,7 +65,7 @@ export function ReportLogsPage() {
         {/* Main Report Logs table card */}
         <section className="flex flex-1 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white">
           {/* Search & Export toolbar */}
-          <div className="flex flex-col gap-3 border-b border-slate-200/80 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-slate-200/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="relative w-full sm:max-w-xs">
               <Search
                 aria-hidden="true"
@@ -87,15 +87,101 @@ export function ReportLogsPage() {
             <button
               type="button"
               onClick={() => setIsExportModalOpen(true)}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#1449a8] px-3.5 text-xs font-semibold text-white transition hover:bg-[#0f3b8c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[#1449a8] px-3.5 text-xs font-semibold text-white transition hover:bg-[#0f3b8c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8] sm:w-auto"
             >
               <FileDown aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Export PDF</span>
             </button>
           </div>
 
-          {/* Table */}
-          <div className="flex-1 overflow-x-auto">
+          {/* Mobile card list */}
+          <div className="flex-1 divide-y divide-slate-200/80 md:hidden">
+            {paginatedLogs.length === 0 ? (
+              <p className="px-4 py-12 text-center text-sm text-slate-500">
+                No report logs found.
+              </p>
+            ) : (
+              paginatedLogs.map((log) => {
+                const statusConfig =
+                  log.status === 'REJECTED'
+                    ? REPORT_LOG_STATUS_CONFIG.REJECTED
+                    : REPORT_LOG_STATUS_CONFIG.RESOLVED;
+
+                return (
+                  <div key={log.id} className="space-y-2.5 p-4 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-slate-950 tabular-nums">
+                        {log.id}
+                      </span>
+                      <div className="inline-flex items-center gap-1.5">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusConfig.badgeClass}`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusConfig.dotClass}`}
+                          />
+                          {statusConfig.label}
+                        </span>
+                        {log.status === 'RESOLVED' && (
+                          <button
+                            type="button"
+                            onClick={() => setTimelineLogId(log.id)}
+                            title="View process timeline"
+                            aria-label={`View process timeline for ${log.id}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-[#1449a8] hover:text-[#1449a8]"
+                          >
+                            <Clock aria-hidden="true" className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-slate-700">
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-slate-400">Resident</p>
+                        <p className="truncate font-medium text-slate-900">
+                          {log.residentName}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-slate-400">District</p>
+                        <p className="truncate font-medium text-slate-900">
+                          {log.barangay}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-slate-400">Type</p>
+                        <p className="truncate font-medium text-slate-900">
+                          {log.complaintType}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-slate-400">Timestamp</p>
+                        <p className="truncate text-slate-600 tabular-nums">
+                          {log.timestamp}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLogId(log.id)}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 transition hover:border-[#1449a8] hover:text-[#1449a8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+                      >
+                        <Eye aria-hidden="true" className="h-3.5 w-3.5" />
+                        <span>View Details</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop & tablet table */}
+          <div className="hidden flex-1 overflow-x-auto md:block">
             <table className="min-w-full divide-y divide-slate-200/80 text-left text-[13px]">
               <thead className="bg-slate-50/70 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 <tr className="divide-x divide-slate-200/80">
@@ -206,7 +292,7 @@ export function ReportLogsPage() {
           </div>
 
           {/* Pagination bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-white px-5 py-3 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-white px-4 py-3 text-xs text-slate-500 sm:px-5">
             <span className="tabular-nums">
               Showing {showingFrom} to {showingTo} of {filteredLogs.length} logs
             </span>

@@ -250,22 +250,22 @@ export function LoginPage() {
           <p className="mb-1.5 font-semibold text-slate-800">
             Test Access Credentials
           </p>
-          <div className="space-y-1">
-            <div className="flex items-center justify-between gap-2">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <span>Super Admin</span>
-              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 ring-1 ring-slate-200">
+              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] break-all text-slate-900 ring-1 ring-slate-200">
                 superadmin / admin123
               </code>
             </div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <span>District Admin (1-A)</span>
-              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 ring-1 ring-slate-200">
+              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] break-all text-slate-900 ring-1 ring-slate-200">
                 barangay-admin / admin123
               </code>
             </div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <span>Resident (Test User)</span>
-              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 ring-1 ring-slate-200">
+              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] break-all text-slate-900 ring-1 ring-slate-200">
                 resident / admin123
               </code>
             </div>

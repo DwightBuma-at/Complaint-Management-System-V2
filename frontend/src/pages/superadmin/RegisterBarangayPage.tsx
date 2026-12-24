@@ -319,8 +319,8 @@ export function RegisterBarangayPage() {
     <MainLayout title="Registration" portalLabel="Super Admin">
       <div className="w-full">
         <section className="rounded-lg border border-slate-200/90 bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-t-lg border-b border-slate-200/80 px-5 py-3.5">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-t-lg border-b border-slate-200/80 px-4 py-3.5 sm:px-5">
+            <div className="min-w-0">
               <h2 className="text-sm font-semibold text-slate-950">
                 {mode === 'barangay'
                   ? 'District Registration'
@@ -337,14 +337,14 @@ export function RegisterBarangayPage() {
             <div
               role="tablist"
               aria-label="Registration type"
-              className="inline-flex rounded-lg border border-slate-200 bg-slate-100/80 p-0.5"
+              className="inline-flex w-full rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 sm:w-auto"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={mode === 'barangay'}
                 onClick={() => handleModeSwitch('barangay')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition sm:flex-initial ${
                   mode === 'barangay'
                     ? 'bg-white text-[#1449a8] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -358,7 +358,7 @@ export function RegisterBarangayPage() {
                 role="tab"
                 aria-selected={mode === 'resident'}
                 onClick={() => handleModeSwitch('resident')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition sm:flex-initial ${
                   mode === 'resident'
                     ? 'bg-white text-[#1449a8] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -372,7 +372,7 @@ export function RegisterBarangayPage() {
 
           {mode === 'barangay' ? (
             <form onSubmit={handleBarangaySubmit} noValidate>
-              <div className="grid gap-4 p-5 sm:grid-cols-2">
+              <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
                 <div className="sm:col-span-2">
                   <BarangaySelect
                     id="reg-barangay"
@@ -485,7 +485,7 @@ export function RegisterBarangayPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-lg border-t border-slate-200/80 bg-slate-50/70 px-5 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-lg border-t border-slate-200/80 bg-slate-50/70 px-4 py-3 sm:px-5">
                 <div className="text-xs font-medium">
                   {status?.type === 'error' && (
                     <span className="inline-flex items-center gap-1.5 text-red-700">
@@ -499,7 +499,7 @@ export function RegisterBarangayPage() {
                   type="submit"
                   isLoading={isSubmitting}
                   disabled={Boolean(existingAccount)}
-                  className="min-h-9 rounded-md px-4 py-1.5 text-xs font-semibold"
+                  className="min-h-9 w-full rounded-md px-4 py-1.5 text-xs font-semibold sm:w-auto"
                 >
                   {!isSubmitting && (
                     <Building2 aria-hidden="true" className="h-3.5 w-3.5" />
@@ -512,7 +512,7 @@ export function RegisterBarangayPage() {
             </form>
           ) : (
             <form onSubmit={handleResidentSubmit} noValidate>
-              <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
                 <div className="space-y-1.5">
                   <label
                     htmlFor="reg-res-fullname"
@@ -743,7 +743,7 @@ export function RegisterBarangayPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-lg border-t border-slate-200/80 bg-slate-50/70 px-5 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-lg border-t border-slate-200/80 bg-slate-50/70 px-4 py-3 sm:px-5">
                 <div className="text-xs font-medium">
                   {status?.type === 'error' && (
                     <span className="inline-flex items-center gap-1.5 text-red-700">
@@ -756,7 +756,7 @@ export function RegisterBarangayPage() {
                 <Button
                   type="submit"
                   isLoading={isSubmitting}
-                  className="min-h-9 rounded-md px-4 py-1.5 text-xs font-semibold"
+                  className="min-h-9 w-full rounded-md px-4 py-1.5 text-xs font-semibold sm:w-auto"
                 >
                   {!isSubmitting && (
                     <UserPlus aria-hidden="true" className="h-3.5 w-3.5" />

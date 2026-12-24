@@ -177,16 +177,16 @@ export function SuperAdminSettingsPage() {
           </div>
 
           <div className="divide-y divide-slate-200/80">
-            <div className="grid gap-4 bg-slate-50/60 px-5 py-3.5 text-sm sm:grid-cols-3">
-              <div>
+            <div className="grid gap-4 bg-slate-50/60 px-4 py-3.5 text-sm sm:grid-cols-3 sm:px-5">
+              <div className="min-w-0">
                 <p className="text-xs text-slate-500">Account ID</p>
-                <p className="font-medium text-slate-950">{user?.id ?? '—'}</p>
+                <p className="truncate font-medium text-slate-950">{user?.id ?? '—'}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-slate-500">Role</p>
-                <p className="font-medium text-slate-950">Super Admin</p>
+                <p className="truncate font-medium text-slate-950">Super Admin</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-slate-500">Username</p>
                 <p className="truncate font-medium text-slate-950">
                   {user?.username ? `@${user.username}` : '—'}
@@ -194,17 +194,17 @@ export function SuperAdminSettingsPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-              <div className="flex items-start gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
+              <div className="flex min-w-0 items-start gap-3">
                 <Mail
                   aria-hidden="true"
                   className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
                 />
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-medium text-slate-500">
                     Email / Login ID
                   </p>
-                  <p className="text-sm font-medium text-slate-950">
+                  <p className="text-sm font-medium break-all text-slate-950">
                     {email || 'Not set'}
                   </p>
                 </div>
@@ -267,7 +267,7 @@ export function SuperAdminSettingsPage() {
           </div>
 
           <form onSubmit={handleSaveProfile} noValidate>
-            <div className="grid gap-4 p-5 sm:grid-cols-2">
+            <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
               <div className="space-y-1.5">
                 <label
                   htmlFor="sa-full-name"
@@ -350,7 +350,7 @@ export function SuperAdminSettingsPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/70 px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/70 px-4 py-3 sm:px-5">
               <div className="text-xs font-medium">
                 {profileStatus?.type === 'error' && (
                   <span className="inline-flex items-center gap-1.5 text-red-700">
@@ -369,7 +369,7 @@ export function SuperAdminSettingsPage() {
               <Button
                 type="submit"
                 isLoading={isSavingProfile}
-                className="min-h-9 rounded-md px-4 py-1.5 text-xs font-semibold"
+                className="min-h-9 w-full rounded-md px-4 py-1.5 text-xs font-semibold sm:w-auto"
               >
                 {isSavingProfile ? 'Saving...' : 'Save Changes'}
               </Button>

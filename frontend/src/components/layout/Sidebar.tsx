@@ -52,6 +52,9 @@ export function Sidebar({
   useEffect(() => {
     if (!isMobileOpen) return;
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         onCloseMobile();
@@ -59,7 +62,10 @@ export function Sidebar({
     }
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isMobileOpen, onCloseMobile]);
 
   const initials = getInitials(user?.name, user?.username);
@@ -93,7 +99,7 @@ export function Sidebar({
         )}
 
         {/* Top: Brand header aligned with main Header (h-14) + Nav */}
-        <div className="flex flex-col">
+        <div className="flex min-h-0 flex-1 flex-col">
           <div
             className={`flex h-14 shrink-0 items-center border-b border-white/10 ${
               collapsed ? 'justify-center px-2' : 'justify-between gap-2 px-3.5'
@@ -137,7 +143,7 @@ export function Sidebar({
 
           <nav
             aria-label="Main navigation"
-            className={`flex flex-col gap-1 pt-3 ${
+            className={`flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pt-3 pb-2 ${
               collapsed ? 'items-center px-2' : 'px-3'
             }`}
           >
@@ -290,7 +296,7 @@ export function Sidebar({
             onClick={onCloseMobile}
             className="fixed inset-0 bg-slate-950/35"
           />
-          <aside className="relative z-10 h-full w-60 max-w-[80vw] bg-[#0b1528] shadow-xl">
+          <aside className="relative z-10 h-[100dvh] w-64 max-w-[82vw] bg-[#0b1528] shadow-xl">
             {renderContent(false, true)}
           </aside>
         </div>

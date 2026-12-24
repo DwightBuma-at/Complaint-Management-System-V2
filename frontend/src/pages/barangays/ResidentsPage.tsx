@@ -60,7 +60,7 @@ export function BarangayResidentsPage() {
         {/* Main Residents table card */}
         <section className="flex flex-1 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white">
           {/* Search toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-3 sm:px-5">
             <div className="relative w-full sm:max-w-xs">
               <Search
                 aria-hidden="true"
@@ -89,8 +89,68 @@ export function BarangayResidentsPage() {
             </div>
           </div>
 
-          {/* Table */}
-          <div className="flex-1 overflow-x-auto">
+          {/* Mobile & portrait-tablet card list */}
+          <div className="flex-1 divide-y divide-slate-200/80 lg:hidden">
+            {paginatedResidents.length === 0 ? (
+              <p className="px-4 py-12 text-center text-sm text-slate-500">
+                No residents found.
+              </p>
+            ) : (
+              paginatedResidents.map((resident) => (
+                <div key={resident.id} className="space-y-2.5 p-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-950">
+                        {resident.fullName}
+                      </p>
+                      <p className="text-[11px] font-medium text-slate-500 tabular-nums">
+                        {resident.id} &bull; Registered {resident.dateRegistered}
+                      </p>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+                      {resident.civilStatus}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-slate-700 sm:grid-cols-3">
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-400">Age / Gender</p>
+                      <p className="truncate font-medium text-slate-900 tabular-nums">
+                        {resident.age} &bull; {resident.gender}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-400">Nationality</p>
+                      <p className="truncate font-medium text-slate-900">
+                        {resident.nationality}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-400">Phone</p>
+                      <p className="truncate font-medium text-slate-900 tabular-nums">
+                        {resident.phoneNumber}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-400">District</p>
+                      <p className="truncate font-medium text-slate-900">
+                        {resident.barangay}
+                      </p>
+                    </div>
+                    <div className="col-span-2 min-w-0 sm:col-span-2">
+                      <p className="text-[11px] text-slate-400">House / Lot</p>
+                      <p className="truncate font-medium text-slate-900">
+                        {resident.houseLot}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden flex-1 overflow-x-auto lg:block">
             <table className="min-w-full divide-y divide-slate-200/80 text-left text-[13px]">
               <thead className="bg-slate-50/70 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 <tr className="divide-x divide-slate-200/80">
@@ -181,7 +241,7 @@ export function BarangayResidentsPage() {
           </div>
 
           {/* Pagination bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-white px-5 py-3 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-white px-4 py-3 text-xs text-slate-500 sm:px-5">
             <span className="tabular-nums">
               Showing {showingFrom} to {showingTo} of {filteredResidents.length}{' '}
               residents

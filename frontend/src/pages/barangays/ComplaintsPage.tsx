@@ -158,7 +158,7 @@ export function ComplaintsPage() {
         {/* Main Complaints table card */}
         <section className="flex flex-1 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white">
           {/* Search toolbar */}
-          <div className="border-b border-slate-200/80 px-5 py-3">
+          <div className="border-b border-slate-200/80 px-4 py-3 sm:px-5">
             <div className="relative w-full sm:max-w-xs">
               <Search
                 aria-hidden="true"
@@ -178,8 +178,101 @@ export function ComplaintsPage() {
             </div>
           </div>
 
-          {/* Table */}
-          <div className="flex-1 overflow-x-auto">
+          {/* Mobile card list */}
+          <div className="flex-1 divide-y divide-slate-200/80 md:hidden">
+            {paginatedComplaints.length === 0 ? (
+              <p className="px-4 py-12 text-center text-sm text-slate-500">
+                No complaints found.
+              </p>
+            ) : (
+              paginatedComplaints.map((complaint) => {
+                const statusConfig = COMPLAINT_STATUS_CONFIG[complaint.status];
+                return (
+                  <div key={complaint.id} className="space-y-2.5 p-4 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-slate-950 tabular-nums">
+                        {complaint.id}
+                      </span>
+                      <div className="inline-flex items-center gap-1.5">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusConfig.badgeClass}`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusConfig.dotClass}`}
+                          />
+                          {statusConfig.label}
+                        </span>
+                        {complaint.status === 'RESOLVED' && (
+                          <button
+                            type="button"
+                            onClick={() => setTimelineId(complaint.id)}
+                            title="View process timeline"
+                            aria-label={`View process timeline for ${complaint.id}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-[#1449a8] hover:text-[#1449a8]"
+                          >
+                            <Clock aria-hidden="true" className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-slate-700">
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-slate-400">Resident</p>
+                        <p className="truncate font-medium text-slate-900">
+                          {complaint.residentName}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-slate-400">District</p>
+                        <p className="truncate font-medium text-slate-900">
+                          {complaint.barangay}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-slate-400">Type</p>
+                        <p className="truncate font-medium text-slate-900">
+                          {complaint.complaintType}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-slate-400">Timestamp</p>
+                        <p className="truncate text-slate-600 tabular-nums">
+                          {complaint.timestamp}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedComplaintId(complaint.id)}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 transition hover:border-[#1449a8] hover:text-[#1449a8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
+                      >
+                        <Eye aria-hidden="true" className="h-3.5 w-3.5" />
+                        <span>View Details</span>
+                      </button>
+
+                      <ActionDropdown
+                        actions={ALL_COMPLAINT_ACTIONS}
+                        allowedStatuses={COMPLAINT_NEXT_ACTIONS[
+                          complaint.status
+                        ].map((action) => action.nextStatus)}
+                        ariaLabel={`Actions for ${complaint.residentName}`}
+                        onSelect={(nextStatus) =>
+                          handleActionSelect(complaint.id, nextStatus)
+                        }
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop & tablet table */}
+          <div className="hidden flex-1 overflow-x-auto md:block">
             <table className="min-w-full divide-y divide-slate-200/80 text-left text-[13px]">
               <thead className="bg-slate-50/70 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 <tr className="divide-x divide-slate-200/80">
@@ -303,7 +396,7 @@ export function ComplaintsPage() {
           </div>
 
           {/* Pagination bar aligned at the bottom */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-white px-5 py-3 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-white px-4 py-3 text-xs text-slate-500 sm:px-5">
             <span className="tabular-nums">
               Showing {showingFrom} to {showingTo} of{' '}
               {filteredComplaints.length} complaints
