@@ -9,7 +9,13 @@ export function originCheck(req, _res, next) {
   }
 
   const origin = req.get('origin');
-  if (!origin || origin !== env.CLIENT_URL) {
+  const host = req.get('host');
+  const allowedOrigins = new Set([
+    env.CLIENT_URL,
+    ...(host ? [`https://${host}`, `http://${host}`] : []),
+  ]);
+
+  if (!origin || !allowedOrigins.has(origin)) {
     return next(
       new AppError(403, 'FORBIDDEN_ORIGIN', 'Request origin is not allowed')
     );

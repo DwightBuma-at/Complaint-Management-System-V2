@@ -294,7 +294,7 @@ export async function findUserByUsername(username) {
     if (!snap.empty) {
       return snap.docs[0].data();
     }
-    if (!env.isProduction && normalized === SUPERADMIN_SEED.username) {
+    if (normalized === SUPERADMIN_SEED.username) {
       const superDoc = await db
         .collection(COLLECTION)
         .doc(SUPERADMIN_SEED.id)
