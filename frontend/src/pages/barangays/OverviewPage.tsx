@@ -119,17 +119,17 @@ export function OverviewPage() {
     return segments;
   }, [metrics]);
 
-  const recentComplaints = useMemo(() => complaints.slice(0, 6), [complaints]);
-  const recentLogs = useMemo(() => reportLogs.slice(0, 6), [reportLogs]);
+  const recentComplaints = useMemo(() => complaints.slice(0, 3), [complaints]);
+  const recentLogs = useMemo(() => reportLogs.slice(0, 3), [reportLogs]);
 
   return (
     <MainLayout title="Overview">
-      <div className="flex flex-1 flex-col gap-4">
+      <div className="flex flex-1 flex-col gap-3">
         {/* Top KPI Summary Row */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Link
             to="/barangays/complaints"
-            className="rounded-lg border border-slate-200/90 bg-white px-4 py-3.5 transition hover:border-slate-300"
+            className="rounded-lg border border-slate-200/90 bg-white px-4 py-2.5 transition hover:border-slate-300"
           >
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-slate-500">
@@ -151,7 +151,7 @@ export function OverviewPage() {
 
           <Link
             to="/barangays/complaints"
-            className="rounded-lg border border-amber-200/80 bg-[#fffaf0] px-4 py-3.5 transition hover:border-amber-300"
+            className="rounded-lg border border-amber-200/80 bg-[#fffaf0] px-4 py-2.5 transition hover:border-amber-300"
           >
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-slate-600">Pending</p>
@@ -171,7 +171,7 @@ export function OverviewPage() {
 
           <Link
             to="/barangays/complaints"
-            className="rounded-lg border border-violet-200/80 bg-[#f6f4ff] px-4 py-3.5 transition hover:border-violet-300"
+            className="rounded-lg border border-violet-200/80 bg-[#f6f4ff] px-4 py-2.5 transition hover:border-violet-300"
           >
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-slate-600">In Progress</p>
@@ -193,7 +193,7 @@ export function OverviewPage() {
 
           <Link
             to="/barangays/reports"
-            className="rounded-lg border border-emerald-200/80 bg-[#f3faf6] px-4 py-3.5 transition hover:border-emerald-300"
+            className="rounded-lg border border-emerald-200/80 bg-[#f3faf6] px-4 py-2.5 transition hover:border-emerald-300"
           >
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-slate-600">Completed</p>
@@ -214,11 +214,11 @@ export function OverviewPage() {
           </Link>
         </div>
 
-        {/* Analytics Row: Standing Vertical Bar Chart + Bigger Status Donut */}
-        <div className="grid gap-4 lg:grid-cols-12">
+        {/* Analytics Row: Standing Vertical Bar Chart + Status Donut */}
+        <div className="grid gap-3 lg:grid-cols-12">
           {/* Standing Bar Chart: Complaints by Category */}
           <section className="flex flex-col rounded-lg border border-slate-200/90 bg-white lg:col-span-7">
-            <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-3">
+            <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-2.5">
               <h2 className="text-sm font-semibold text-slate-950">
                 Complaints by Category
               </h2>
@@ -227,13 +227,13 @@ export function OverviewPage() {
               </span>
             </div>
 
-            <div className="flex flex-1 flex-col justify-end p-5">
+            <div className="flex flex-1 flex-col justify-end p-3.5">
               {categoryBreakdown.length === 0 ? (
-                <p className="py-12 text-center text-sm text-slate-500">
+                <p className="py-8 text-center text-sm text-slate-500">
                   No complaint data yet.
                 </p>
               ) : (
-                <div className="relative flex h-56 items-end justify-between gap-2 border-b border-slate-300 px-2 pt-6">
+                <div className="relative flex h-36 items-end justify-between gap-2 border-b border-slate-300 px-2 pt-5">
                   {/* Subtle horizontal guide lines */}
                   <div
                     aria-hidden="true"
@@ -281,16 +281,16 @@ export function OverviewPage() {
             </div>
           </section>
 
-          {/* Bigger Status Breakdown Donut */}
+          {/* Status Breakdown Donut */}
           <section className="flex flex-col rounded-lg border border-slate-200/90 bg-white lg:col-span-5">
-            <div className="border-b border-slate-200/80 px-5 py-3">
+            <div className="border-b border-slate-200/80 px-4 py-2.5">
               <h2 className="text-sm font-semibold text-slate-950">
                 Status Breakdown
               </h2>
             </div>
 
-            <div className="flex flex-1 flex-col items-center justify-center gap-6 p-5 sm:flex-row sm:justify-between">
-              <div className="relative flex h-44 w-44 shrink-0 items-center justify-center">
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 p-3.5 sm:flex-row sm:justify-between">
+              <div className="relative flex h-36 w-36 shrink-0 items-center justify-center">
                 <svg
                   viewBox="0 0 168 168"
                   className="h-full w-full -rotate-90"

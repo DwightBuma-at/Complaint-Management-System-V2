@@ -27,7 +27,7 @@ export async function register(req, res, next) {
 
     if (role === 'resident') {
       const residentBarangay = metadata?.barangay ?? '';
-      createNotification({
+      await createNotification({
         targetRole: 'barangay',
         targetBarangay: residentBarangay,
         type: 'resident',
@@ -43,12 +43,13 @@ export async function register(req, res, next) {
   }
 }
 
-export function listAccounts(req, res, next) {
+export async function listAccounts(req, res, next) {
   try {
     if (req.user?.role !== 'superadmin') {
       throw new AppError(403, 'FORBIDDEN', 'Only Super Admin can view accounts.');
     }
-    res.status(200).json(userRepository.listRegisteredAccounts());
+    const accounts = await userRepository.listRegisteredAccounts();
+    res.status(200).json(accounts);
   } catch (error) {
     next(error);
   }
@@ -61,9 +62,10 @@ export async function listResidents(req, res, next) {
       current?.role === 'barangay'
         ? (current.metadata?.barangayName ?? current.name ?? '')
         : '';
-    res
-      .status(200)
-      .json({ residents: userRepository.listResidentsForBarangay(barangayName) });
+    const residents = await userRepository.listResidentsForBarangay(
+      barangayName
+    );
+    res.status(200).json({ residents });
   } catch (error) {
     next(error);
   }

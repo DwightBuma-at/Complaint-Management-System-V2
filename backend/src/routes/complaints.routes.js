@@ -36,29 +36,53 @@ const rejectSchema = z.object({
 
 router.use(requireAuth);
 
-router.get('/', (_req, res) => {
-  res.status(200).json(listComplaintsAndLogs());
-});
-
-router.post('/', validate(createComplaintSchema), (req, res) => {
-  const complaint = createComplaint(req.body);
-  res.status(201).json({ complaint });
-});
-
-router.patch('/:id/status', validate(updateStatusSchema), (req, res, next) => {
-  const updated = updateComplaintStatus(req.params.id, req.body.status);
-  if (!updated) {
-    return next(new AppError(404, 'NOT_FOUND', 'Complaint not found'));
+router.get('/', async (_req, res, next) => {
+  try {
+    const data = await listComplaintsAndLogs();
+    res.status(200).json(data);
+  } catch (error) {
+    next(error);
   }
-  return res.status(200).json({ complaint: updated });
 });
 
-router.post('/:id/reject', validate(rejectSchema), (req, res, next) => {
-  const rejected = rejectComplaint(req.params.id, req.body.reason);
-  if (!rejected) {
-    return next(new AppError(404, 'NOT_FOUND', 'Complaint not found'));
+router.post('/', validate(createComplaintSchema), async (req, res, next) => {
+  try {
+    const complaint = await createComplaint(req.body);
+    res.status(201).json({ complaint });
+  } catch (error) {
+    next(error);
   }
-  return res.status(200).json({ complaint: rejected });
+});
+
+router.patch(
+  '/:id/status',
+  validate(updateStatusSchema),
+  async (req, res, next) => {
+    try {
+      const updated = await updateComplaintStatus(
+        req.params.id,
+        req.body.status
+      );
+      if (!updated) {
+        return next(new AppError(404, 'NOT_FOUND', 'Complaint not found'));
+      }
+      return res.status(200).json({ complaint: updated });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
+
+router.post('/:id/reject', validate(rejectSchema), async (req, res, next) => {
+  try {
+    const rejected = await rejectComplaint(req.params.id, req.body.reason);
+    if (!rejected) {
+      return next(new AppError(404, 'NOT_FOUND', 'Complaint not found'));
+    }
+    return res.status(200).json({ complaint: rejected });
+  } catch (error) {
+    return next(error);
+  }
 });
 
 export default router;

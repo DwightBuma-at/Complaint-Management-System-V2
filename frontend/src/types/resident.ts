@@ -5,7 +5,7 @@ export interface Resident {
   dateRegistered: string;
   fullName: string;
   age: number;
-  gender: 'Male' | 'Female';
+  gender: 'Male' | 'Female' | 'Other';
   nationality: string;
   phoneNumber: string;
   email: string;

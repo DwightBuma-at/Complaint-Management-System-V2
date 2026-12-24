@@ -19,7 +19,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { MainLayout } from '../../layouts/MainLayout';
 import { api, getApiErrorMessage } from '../../services/api';
-import type { Resident } from '../../types/resident';
+import type { CivilStatus, Resident } from '../../types/resident';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -74,9 +74,9 @@ export function RegisterBarangayPage() {
   // Resident registration state
   const [resFullName, setResFullName] = useState('');
   const [resAge, setResAge] = useState('');
-  const [resGender, setResGender] = useState('');
+  const [resGender, setResGender] = useState<'' | Resident['gender']>('');
   const [resNationality, setResNationality] = useState('');
-  const [resCivilStatus, setResCivilStatus] = useState('');
+  const [resCivilStatus, setResCivilStatus] = useState<'' | CivilStatus>('');
   const [resPhone, setResPhone] = useState('');
   const [resEmail, setResEmail] = useState('');
   const [resHouseLot, setResHouseLot] = useState('');
@@ -567,7 +567,7 @@ export function RegisterBarangayPage() {
                       id="reg-res-gender"
                       value={resGender}
                       onChange={(e) => {
-                        setResGender(e.target.value);
+                        setResGender(e.target.value as '' | Resident['gender']);
                         setStatus(null);
                       }}
                       className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
@@ -611,7 +611,7 @@ export function RegisterBarangayPage() {
                     id="reg-res-status"
                     value={resCivilStatus}
                     onChange={(e) => {
-                      setResCivilStatus(e.target.value);
+                      setResCivilStatus(e.target.value as '' | CivilStatus);
                       setStatus(null);
                     }}
                     className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"

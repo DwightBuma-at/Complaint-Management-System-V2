@@ -12,6 +12,9 @@ const envSchema = z.object({
   DEV_USER_USERNAME: z.string().min(1).optional(),
   DEV_USER_PASSWORD: z.string().min(6).optional(),
   DEV_USER_ROLE: z.string().min(1).default('barangay'),
+  FIREBASE_PROJECT_ID: z.string().optional(),
+  FIREBASE_CLIENT_EMAIL: z.string().optional(),
+  FIREBASE_PRIVATE_KEY: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

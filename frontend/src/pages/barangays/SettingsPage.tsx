@@ -182,9 +182,9 @@ export function SettingsPage() {
 
   return (
     <MainLayout title="Settings">
-      <div className="mx-auto w-full max-w-4xl space-y-6">
+      <div className="grid w-full items-start gap-6 lg:grid-cols-12">
         {/* Section 1: Login & Security (Email & Password) */}
-        <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+        <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white lg:col-span-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 px-5 py-3.5">
             <div>
               <h2 className="text-sm font-semibold text-slate-950">
@@ -208,17 +208,17 @@ export function SettingsPage() {
               <div>
                 <p className="text-xs text-slate-500">Barangay</p>
                 <p className="font-medium text-slate-950">
-                  Barangay 76-A Bucana
+                  {String(meta.barangayName ?? user?.name ?? '—')}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-slate-500">Role</p>
                 <p className="font-medium text-slate-950">Barangay Admin</p>
               </div>
-              <div>
-                <p className="text-xs text-slate-500">Username</p>
-                <p className="font-medium text-slate-950">
-                  @{user?.username ?? 'barangay'}
+              <div className="min-w-0">
+                <p className="text-xs text-slate-500">Login ID</p>
+                <p className="truncate font-medium text-slate-950">
+                  {user?.username ?? '—'}
                 </p>
               </div>
             </div>
@@ -274,7 +274,7 @@ export function SettingsPage() {
         </section>
 
         {/* Section 2: Profile & Barangay Office */}
-        <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+        <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white lg:col-span-7">
           <div className="border-b border-slate-200/80 px-5 py-3.5">
             <h2 className="text-sm font-semibold text-slate-950">
               Profile &amp; Barangay Office
