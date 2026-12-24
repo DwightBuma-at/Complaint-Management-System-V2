@@ -18,9 +18,169 @@ const STATUS_LABELS = {
   REJECTED: 'Rejected',
 };
 
-let nextIdNumber = 1;
-let activeComplaints = [];
-let archivedReportLogs = [];
+let nextIdNumber = 11;
+let activeComplaints = [
+  {
+    id: 'CID-1',
+    timestamp: 'Dec 24, 2026, 8:15 AM',
+    residentName: 'Test User',
+    barangay: 'Barangay 1-A',
+    complaintType: 'Drainage & Flooding',
+    description:
+      'Street drainage along Purok 1 is clogged with silt and leaves, causing rainwater to pool near the pedestrian crossing.',
+    images: [],
+    status: 'PENDING',
+    statusHistory: [{ status: 'PENDING', timestamp: 'Dec 24, 2026, 8:15 AM' }],
+  },
+  {
+    id: 'CID-2',
+    timestamp: 'Dec 23, 2026, 5:40 PM',
+    residentName: 'Test User',
+    barangay: 'Barangay 1-A',
+    complaintType: 'Street Lighting',
+    description:
+      'Two LED streetlights along Block 1 main walkway have been flickering and shutting off at night.',
+    images: [],
+    status: 'IN_PROGRESS',
+    statusHistory: [
+      { status: 'PENDING', timestamp: 'Dec 23, 2026, 5:40 PM' },
+      { status: 'UNDER_REVIEW', timestamp: 'Dec 23, 2026, 6:10 PM' },
+      { status: 'IN_PROGRESS', timestamp: 'Dec 24, 2026, 7:30 AM' },
+    ],
+  },
+  {
+    id: 'CID-3',
+    timestamp: 'Dec 23, 2026, 2:20 PM',
+    residentName: 'Maria Clara Santos',
+    barangay: 'Barangay 1-A',
+    complaintType: 'Waste Management',
+    description:
+      'Uncollected waste bins at the Purok 2 drop-off corner since yesterday afternoon.',
+    images: [],
+    status: 'UNDER_REVIEW',
+    statusHistory: [
+      { status: 'PENDING', timestamp: 'Dec 23, 2026, 2:20 PM' },
+      { status: 'UNDER_REVIEW', timestamp: 'Dec 23, 2026, 3:05 PM' },
+    ],
+  },
+  {
+    id: 'CID-4',
+    timestamp: 'Dec 23, 2026, 10:05 AM',
+    residentName: 'Jose Rizalino Cruz',
+    barangay: 'Barangay 1-A',
+    complaintType: 'Noise Disturbance',
+    description:
+      'Repeated loud construction hammering past 10:00 PM near Lot 14 residential compound.',
+    images: [],
+    status: 'PENDING',
+    statusHistory: [
+      { status: 'PENDING', timestamp: 'Dec 23, 2026, 10:05 AM' },
+    ],
+  },
+  {
+    id: 'CID-5',
+    timestamp: 'Dec 22, 2026, 4:30 PM',
+    residentName: 'Elena Reyes',
+    barangay: 'Barangay 2-A',
+    complaintType: 'Road Repair',
+    description:
+      'Deep pothole at the intersection near Block 4 causing traffic slowdown and hazard for motorcycles.',
+    images: [],
+    status: 'ENDORSED',
+    statusHistory: [
+      { status: 'PENDING', timestamp: 'Dec 22, 2026, 4:30 PM' },
+      { status: 'UNDER_REVIEW', timestamp: 'Dec 22, 2026, 5:00 PM' },
+      { status: 'ENDORSED', timestamp: 'Dec 23, 2026, 9:15 AM' },
+    ],
+  },
+  {
+    id: 'CID-6',
+    timestamp: 'Dec 22, 2026, 1:15 PM',
+    residentName: 'Carlo Mendoza',
+    barangay: 'Barangay 2-A',
+    complaintType: 'Illegal Parking',
+    description:
+      'Delivery vans parked overnight blocking the emergency access lane in Purok 2.',
+    images: [],
+    status: 'IN_PROGRESS',
+    statusHistory: [
+      { status: 'PENDING', timestamp: 'Dec 22, 2026, 1:15 PM' },
+      { status: 'UNDER_REVIEW', timestamp: 'Dec 22, 2026, 2:00 PM' },
+      { status: 'IN_PROGRESS', timestamp: 'Dec 23, 2026, 8:45 AM' },
+    ],
+  },
+];
+
+let archivedReportLogs = [
+  {
+    id: 'CID-7',
+    timestamp: 'Dec 21, 2026, 9:30 AM',
+    residentName: 'Test User',
+    barangay: 'Barangay 1-A',
+    complaintType: 'Waste Management',
+    description:
+      'Overflowing trash sacks beside Block 1 alley. Cleared and disinfected by the district sanitation crew.',
+    images: [],
+    status: 'RESOLVED',
+    statusHistory: [
+      { status: 'PENDING', timestamp: 'Dec 21, 2026, 9:30 AM' },
+      { status: 'UNDER_REVIEW', timestamp: 'Dec 21, 2026, 10:15 AM' },
+      { status: 'IN_PROGRESS', timestamp: 'Dec 21, 2026, 1:00 PM' },
+      { status: 'RESOLVED', timestamp: 'Dec 21, 2026, 3:45 PM' },
+    ],
+  },
+  {
+    id: 'CID-8',
+    timestamp: 'Dec 20, 2026, 6:10 PM',
+    residentName: 'Maria Clara Santos',
+    barangay: 'Barangay 1-A',
+    complaintType: 'Street Lighting',
+    description:
+      'Lamp post #14 near Purok 2 basketball court was out. Bulb and ballast replaced.',
+    images: [],
+    status: 'RESOLVED',
+    statusHistory: [
+      { status: 'PENDING', timestamp: 'Dec 20, 2026, 6:10 PM' },
+      { status: 'UNDER_REVIEW', timestamp: 'Dec 21, 2026, 8:05 AM' },
+      { status: 'IN_PROGRESS', timestamp: 'Dec 21, 2026, 11:20 AM' },
+      { status: 'RESOLVED', timestamp: 'Dec 21, 2026, 2:30 PM' },
+    ],
+  },
+  {
+    id: 'CID-9',
+    timestamp: 'Dec 19, 2026, 11:20 AM',
+    residentName: 'Jose Rizalino Cruz',
+    barangay: 'Barangay 1-A',
+    complaintType: 'Illegal Parking',
+    description:
+      'Duplicate submission for an already resolved parking notice on the national highway.',
+    images: [],
+    status: 'REJECTED',
+    rejectionReason:
+      'Duplicate report — location falls under city traffic jurisdiction and was already closed.',
+    statusHistory: [
+      { status: 'PENDING', timestamp: 'Dec 19, 2026, 11:20 AM' },
+      { status: 'REJECTED', timestamp: 'Dec 19, 2026, 1:05 PM' },
+    ],
+  },
+  {
+    id: 'CID-10',
+    timestamp: 'Dec 18, 2026, 3:00 PM',
+    residentName: 'Ana Villanueva',
+    barangay: 'Barangay 3-A',
+    complaintType: 'Drainage & Flooding',
+    description:
+      'Blocked storm grate along Purok 4 cleared by maintenance team before heavy rain.',
+    images: [],
+    status: 'RESOLVED',
+    statusHistory: [
+      { status: 'PENDING', timestamp: 'Dec 18, 2026, 3:00 PM' },
+      { status: 'UNDER_REVIEW', timestamp: 'Dec 18, 2026, 4:10 PM' },
+      { status: 'IN_PROGRESS', timestamp: 'Dec 19, 2026, 8:30 AM' },
+      { status: 'RESOLVED', timestamp: 'Dec 19, 2026, 11:45 AM' },
+    ],
+  },
+];
 
 function loadLocalComplaints() {
   if (db) return;

@@ -7,7 +7,56 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = path.resolve(__dirname, '../../data/notifications.json');
 const COLLECTION = 'notifications';
 
-let localNotifications = [];
+let localNotifications = [
+  {
+    id: 'notif-seed-1',
+    targetRole: 'barangay',
+    targetResidentName: '',
+    targetBarangay: 'barangay 1-a',
+    type: 'complaint',
+    title: 'New complaint submitted',
+    description: 'CID-1 — Test User reported Drainage & Flooding.',
+    timestamp: '8:15 AM',
+    to: '/barangays/complaints?view=CID-1',
+    read: false,
+  },
+  {
+    id: 'notif-seed-2',
+    targetRole: 'barangay',
+    targetResidentName: '',
+    targetBarangay: 'barangay 1-a',
+    type: 'complaint',
+    title: 'New complaint submitted',
+    description: 'CID-4 — Jose Rizalino Cruz reported Noise Disturbance.',
+    timestamp: '10:05 AM',
+    to: '/barangays/complaints?view=CID-4',
+    read: false,
+  },
+  {
+    id: 'notif-seed-3',
+    targetRole: 'resident',
+    targetResidentName: 'test user',
+    targetBarangay: '',
+    type: 'complaint',
+    title: 'Complaint status updated',
+    description: 'CID-2 (Street Lighting) is now In Progress.',
+    timestamp: '7:30 AM',
+    to: '/residents/complaints',
+    read: false,
+  },
+  {
+    id: 'notif-seed-4',
+    targetRole: 'resident',
+    targetResidentName: 'test user',
+    targetBarangay: '',
+    type: 'complaint',
+    title: 'Complaint status updated',
+    description: 'CID-7 (Waste Management) is now Resolved.',
+    timestamp: '3:45 PM',
+    to: '/residents/reports',
+    read: false,
+  },
+];
 
 function loadLocalNotifications() {
   if (db) return;
