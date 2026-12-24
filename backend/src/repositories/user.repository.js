@@ -1,26 +1,354 @@
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { env } from '../config/env.js';
 import { db } from '../config/firebase.js';
 
-const BCRYPT_ROUNDS = 12;
+const BCRYPT_ROUNDS = 10;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = path.resolve(__dirname, '../../data/accounts.json');
 const COLLECTION = 'users';
+
+const DEFAULT_PASS_HASH = bcrypt.hashSync('admin123', BCRYPT_ROUNDS);
 
 const SUPERADMIN_SEED = {
   id: 'dev-superadmin-1',
   name: 'Super Admin',
   username: 'superadmin',
   role: 'superadmin',
-  passwordHash: bcrypt.hashSync('admin123', BCRYPT_ROUNDS),
+  canLogin: true,
+  passwordHash: DEFAULT_PASS_HASH,
   metadata: {},
 };
 
-// Local JSON fallback store (used only when FIREBASE_* env vars are not set)
-const localUsers = [SUPERADMIN_SEED];
+const SEEDED_BARANGAYS = [
+  {
+    id: 'BRGY-1',
+    name: 'Barangay 1-A',
+    username: 'barangay-admin',
+    role: 'barangay',
+    canLogin: true,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'BRGY-1',
+      barangayValue: 'barangay-1-a',
+      barangayName: 'Barangay 1-A',
+      district: 'Poblacion',
+      legislativeDistrict: 1,
+      email: 'barangay-admin',
+      contactNumber: '09171000001',
+      officeAddress: 'Barangay 1-A Hall, Poblacion, Davao City',
+      officeHotline: '(082) 221-1001',
+      officeHours: 'Monday – Friday, 8:00 AM – 5:00 PM',
+      createdAt: 'Dec 24, 2026',
+    },
+  },
+  {
+    id: 'BRGY-2',
+    name: 'Barangay 2-A',
+    username: 'barangay2a@davaocity.gov.ph',
+    role: 'barangay',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'BRGY-2',
+      barangayValue: 'barangay-2-a',
+      barangayName: 'Barangay 2-A',
+      district: 'Poblacion',
+      legislativeDistrict: 1,
+      email: 'barangay2a@davaocity.gov.ph',
+      createdAt: 'Dec 24, 2026',
+    },
+  },
+  {
+    id: 'BRGY-3',
+    name: 'Barangay 3-A',
+    username: 'barangay3a@davaocity.gov.ph',
+    role: 'barangay',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'BRGY-3',
+      barangayValue: 'barangay-3-a',
+      barangayName: 'Barangay 3-A',
+      district: 'Poblacion',
+      legislativeDistrict: 1,
+      email: 'barangay3a@davaocity.gov.ph',
+      createdAt: 'Dec 24, 2026',
+    },
+  },
+  {
+    id: 'BRGY-4',
+    name: 'Barangay 4-A',
+    username: 'barangay4a@davaocity.gov.ph',
+    role: 'barangay',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'BRGY-4',
+      barangayValue: 'barangay-4-a',
+      barangayName: 'Barangay 4-A',
+      district: 'Poblacion',
+      legislativeDistrict: 1,
+      email: 'barangay4a@davaocity.gov.ph',
+      createdAt: 'Dec 24, 2026',
+    },
+  },
+  {
+    id: 'BRGY-5',
+    name: 'Barangay 5-A',
+    username: 'barangay5a@davaocity.gov.ph',
+    role: 'barangay',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'BRGY-5',
+      barangayValue: 'barangay-5-a',
+      barangayName: 'Barangay 5-A',
+      district: 'Poblacion',
+      legislativeDistrict: 1,
+      email: 'barangay5a@davaocity.gov.ph',
+      createdAt: 'Dec 24, 2026',
+    },
+  },
+];
+
+const SEEDED_RESIDENTS = [
+  {
+    id: 'RID-1',
+    name: 'Test User',
+    username: 'resident',
+    role: 'resident',
+    canLogin: true,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'RID-1',
+      dateRegistered: 'Dec 24, 2026',
+      fullName: 'Test User',
+      age: 26,
+      gender: 'Male',
+      nationality: 'Filipino',
+      phoneNumber: '09171234567',
+      email: 'resident',
+      houseLot: 'Block 1 Lot 5, Purok 1',
+      barangay: 'Barangay 1-A',
+      civilStatus: 'Single',
+    },
+  },
+  {
+    id: 'RID-2',
+    name: 'Maria Clara Santos',
+    username: 'maria.santos@davao.test',
+    role: 'resident',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'RID-2',
+      dateRegistered: 'Dec 23, 2026',
+      fullName: 'Maria Clara Santos',
+      age: 32,
+      gender: 'Female',
+      nationality: 'Filipino',
+      phoneNumber: '09182345678',
+      email: 'maria.santos@davao.test',
+      houseLot: 'Block 2 Lot 8, Purok 2',
+      barangay: 'Barangay 1-A',
+      civilStatus: 'Married',
+    },
+  },
+  {
+    id: 'RID-3',
+    name: 'Jose Rizalino Cruz',
+    username: 'jose.cruz@davao.test',
+    role: 'resident',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'RID-3',
+      dateRegistered: 'Dec 23, 2026',
+      fullName: 'Jose Rizalino Cruz',
+      age: 41,
+      gender: 'Male',
+      nationality: 'Filipino',
+      phoneNumber: '09193456789',
+      email: 'jose.cruz@davao.test',
+      houseLot: 'Lot 14, Purok 3',
+      barangay: 'Barangay 1-A',
+      civilStatus: 'Married',
+    },
+  },
+  {
+    id: 'RID-4',
+    name: 'Elena Reyes',
+    username: 'elena.reyes@davao.test',
+    role: 'resident',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'RID-4',
+      dateRegistered: 'Dec 22, 2026',
+      fullName: 'Elena Reyes',
+      age: 29,
+      gender: 'Female',
+      nationality: 'Filipino',
+      phoneNumber: '09204567890',
+      email: 'elena.reyes@davao.test',
+      houseLot: 'Block 4 Lot 2, Purok 1',
+      barangay: 'Barangay 2-A',
+      civilStatus: 'Single',
+    },
+  },
+  {
+    id: 'RID-5',
+    name: 'Carlo Mendoza',
+    username: 'carlo.mendoza@davao.test',
+    role: 'resident',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'RID-5',
+      dateRegistered: 'Dec 22, 2026',
+      fullName: 'Carlo Mendoza',
+      age: 35,
+      gender: 'Male',
+      nationality: 'Filipino',
+      phoneNumber: '09215678901',
+      email: 'carlo.mendoza@davao.test',
+      houseLot: 'Block 6 Lot 11, Purok 2',
+      barangay: 'Barangay 2-A',
+      civilStatus: 'Married',
+    },
+  },
+  {
+    id: 'RID-6',
+    name: 'Ana Villanueva',
+    username: 'ana.villanueva@davao.test',
+    role: 'resident',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'RID-6',
+      dateRegistered: 'Dec 21, 2026',
+      fullName: 'Ana Villanueva',
+      age: 24,
+      gender: 'Female',
+      nationality: 'Filipino',
+      phoneNumber: '09226789012',
+      email: 'ana.villanueva@davao.test',
+      houseLot: 'Lot 7, Purok 4',
+      barangay: 'Barangay 3-A',
+      civilStatus: 'Single',
+    },
+  },
+  {
+    id: 'RID-7',
+    name: 'Ramon Garcia',
+    username: 'ramon.garcia@davao.test',
+    role: 'resident',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'RID-7',
+      dateRegistered: 'Dec 21, 2026',
+      fullName: 'Ramon Garcia',
+      age: 50,
+      gender: 'Male',
+      nationality: 'Filipino',
+      phoneNumber: '09237890123',
+      email: 'ramon.garcia@davao.test',
+      houseLot: 'Block 3 Lot 9, Purok 1',
+      barangay: 'Barangay 3-A',
+      civilStatus: 'Widowed',
+    },
+  },
+  {
+    id: 'RID-8',
+    name: 'Liza Aquino',
+    username: 'liza.aquino@davao.test',
+    role: 'resident',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'RID-8',
+      dateRegistered: 'Dec 20, 2026',
+      fullName: 'Liza Aquino',
+      age: 38,
+      gender: 'Female',
+      nationality: 'Filipino',
+      phoneNumber: '09248901234',
+      email: 'liza.aquino@davao.test',
+      houseLot: 'Block 5 Lot 3, Purok 2',
+      barangay: 'Barangay 4-A',
+      civilStatus: 'Married',
+    },
+  },
+  {
+    id: 'RID-9',
+    name: 'Mark Anthony Lim',
+    username: 'mark.lim@davao.test',
+    role: 'resident',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'RID-9',
+      dateRegistered: 'Dec 20, 2026',
+      fullName: 'Mark Anthony Lim',
+      age: 27,
+      gender: 'Male',
+      nationality: 'Filipino',
+      phoneNumber: '09259012345',
+      email: 'mark.lim@davao.test',
+      houseLot: 'Lot 21, Purok 5',
+      barangay: 'Barangay 4-A',
+      civilStatus: 'Single',
+    },
+  },
+  {
+    id: 'RID-10',
+    name: 'Grace Bautista',
+    username: 'grace.bautista@davao.test',
+    role: 'resident',
+    canLogin: false,
+    passwordHash: DEFAULT_PASS_HASH,
+    displayPassword: 'admin123',
+    metadata: {
+      id: 'RID-10',
+      dateRegistered: 'Dec 19, 2026',
+      fullName: 'Grace Bautista',
+      age: 31,
+      gender: 'Female',
+      nationality: 'Filipino',
+      phoneNumber: '09260123456',
+      email: 'grace.bautista@davao.test',
+      houseLot: 'Block 7 Lot 4, Purok 3',
+      barangay: 'Barangay 5-A',
+      civilStatus: 'Separated',
+    },
+  },
+];
+
+const SEEDED_IDS = new Set([
+  SUPERADMIN_SEED.id,
+  ...SEEDED_BARANGAYS.map((b) => b.id),
+  ...SEEDED_RESIDENTS.map((r) => r.id),
+]);
+
+// In-memory + optional local JSON fallback store
+const localUsers = [SUPERADMIN_SEED, ...SEEDED_BARANGAYS, ...SEEDED_RESIDENTS];
 
 function loadLocalUsers() {
   if (db) return;
@@ -36,7 +364,7 @@ function loadLocalUsers() {
       }
     }
   } catch {
-    // Ignore read errors
+    // Ignore read errors (e.g. read-only serverless FS)
   }
 }
 
@@ -47,10 +375,10 @@ function persistLocalUsers() {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    const toSave = localUsers.filter((u) => u.id !== SUPERADMIN_SEED.id);
+    const toSave = localUsers.filter((u) => !SEEDED_IDS.has(u.id));
     fs.writeFileSync(DATA_FILE, JSON.stringify(toSave, null, 2), 'utf8');
   } catch {
-    // Ignore write errors
+    // Ignore write errors on read-only serverless filesystems (Vercel)
   }
 }
 
@@ -80,6 +408,7 @@ export async function createUser({
       name: name.trim(),
       username: normalized,
       role,
+      canLogin: true,
       passwordHash: bcrypt.hashSync(password, BCRYPT_ROUNDS),
       displayPassword: password,
       metadata,
@@ -97,6 +426,7 @@ export async function createUser({
     name: name.trim(),
     username: normalized,
     role,
+    canLogin: true,
     passwordHash: bcrypt.hashSync(password, BCRYPT_ROUNDS),
     displayPassword: password,
     metadata,
@@ -109,10 +439,7 @@ export async function createUser({
 export async function listRegisteredAccounts() {
   const source = db
     ? (
-        await db
-          .collection(COLLECTION)
-          .orderBy('createdAtMs', 'desc')
-          .get()
+        await db.collection(COLLECTION).orderBy('createdAtMs', 'desc').get()
       ).docs.map((d) => d.data())
     : localUsers;
 
@@ -173,7 +500,10 @@ export async function updateUserProfile(id, { name, metadata = {} }) {
       if (id === SUPERADMIN_SEED.id) {
         const seeded = {
           ...SUPERADMIN_SEED,
-          name: typeof name === 'string' && name.trim() ? name.trim() : SUPERADMIN_SEED.name,
+          name:
+            typeof name === 'string' && name.trim()
+              ? name.trim()
+              : SUPERADMIN_SEED.name,
           metadata: { ...metadata },
         };
         await ref.set(seeded);
@@ -292,7 +622,8 @@ export async function findUserByUsername(username) {
       .limit(1)
       .get();
     if (!snap.empty) {
-      return snap.docs[0].data();
+      const found = snap.docs[0].data();
+      return found.canLogin === false ? null : found;
     }
     if (normalized === SUPERADMIN_SEED.username) {
       const superDoc = await db
@@ -304,7 +635,9 @@ export async function findUserByUsername(username) {
     return null;
   }
 
-  return localUsers.find((user) => user.username === normalized) ?? null;
+  const found = localUsers.find((user) => user.username === normalized) ?? null;
+  if (!found || found.canLogin === false) return null;
+  return found;
 }
 
 export async function findUserById(id) {

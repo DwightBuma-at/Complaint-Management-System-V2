@@ -184,7 +184,7 @@ export function ResidentSettingsPage() {
                 <p className="font-medium text-slate-950">{user?.id ?? '—'}</p>
               </div>
               <div>
-                <p className="text-xs text-slate-500">Barangay</p>
+                <p className="text-xs text-slate-500">District</p>
                 <p className="font-medium text-slate-950">{barangay || '—'}</p>
               </div>
               <div>
@@ -336,7 +336,7 @@ export function ResidentSettingsPage() {
                   htmlFor="res-barangay"
                   className="block text-xs font-medium text-slate-700"
                 >
-                  Barangay
+                  District
                 </label>
                 <select
                   id="res-barangay"
@@ -347,7 +347,7 @@ export function ResidentSettingsPage() {
                   }}
                   className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
                 >
-                  <option value="">Select barangay</option>
+                  <option value="">Select district</option>
                   {DAVAO_CITY_BARANGAYS.map((item) => (
                     <option key={item.id} value={item.name}>
                       {item.name}

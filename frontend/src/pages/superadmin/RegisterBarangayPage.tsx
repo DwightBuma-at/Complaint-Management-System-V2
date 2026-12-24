@@ -127,7 +127,7 @@ export function RegisterBarangayPage() {
 
     const validBarangay = findBarangayByValue(barangayValue);
     if (!validBarangay) {
-      setBarangayError('Please select your barangay');
+      setBarangayError('Please select a district');
       return;
     }
 
@@ -185,10 +185,10 @@ export function RegisterBarangayPage() {
       setEmail('');
       setPassword('');
       setSuccessModal({
-        title: 'Barangay Registered',
+        title: 'District Registered',
         name: entry.barangayName,
         detail: `Account (${entry.email}) has been registered and can now sign in.`,
-        targetLabel: 'View Barangay Management',
+        targetLabel: 'View District Management',
         targetPath: '/superadmin/barangays',
       });
     } catch (err) {
@@ -244,7 +244,7 @@ export function RegisterBarangayPage() {
     }
     const validBarangay = findBarangayByValue(resBarangayValue);
     if (!validBarangay) {
-      setResBarangayError('Please select your barangay');
+      setResBarangayError('Please select a district');
       return;
     }
     if (resPassword.length < 8) {
@@ -323,12 +323,12 @@ export function RegisterBarangayPage() {
             <div>
               <h2 className="text-sm font-semibold text-slate-950">
                 {mode === 'barangay'
-                  ? 'Barangay Registration'
+                  ? 'District Registration'
                   : 'Resident Registration'}
               </h2>
               <p className="text-xs text-slate-500">
                 {mode === 'barangay'
-                  ? 'Select a Davao City barangay to check its account status and register its administrator account.'
+                  ? 'Select a Davao City district to check its account status and register its administrator account.'
                   : 'Fill in the resident details below to create a new resident account.'}
               </p>
             </div>
@@ -351,7 +351,7 @@ export function RegisterBarangayPage() {
                 }`}
               >
                 <Building2 aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>Barangay</span>
+                <span>District</span>
               </button>
               <button
                 type="button"
@@ -376,8 +376,8 @@ export function RegisterBarangayPage() {
                 <div className="sm:col-span-2">
                   <BarangaySelect
                     id="reg-barangay"
-                    label="Barangay"
-                    placeholder="Select barangay"
+                    label="District"
+                    placeholder="Select district"
                     value={barangayValue}
                     required
                     error={barangayError}
@@ -407,7 +407,7 @@ export function RegisterBarangayPage() {
                             className="h-4 w-4 shrink-0 text-amber-600"
                           />
                           <span>
-                            Status: Barangay already has an account (
+                            Status: District already has an account (
                             {existingAccount.email})
                           </span>
                         </>
@@ -505,7 +505,7 @@ export function RegisterBarangayPage() {
                     <Building2 aria-hidden="true" className="h-3.5 w-3.5" />
                   )}
                   <span>
-                    {isSubmitting ? 'Registering...' : 'Register Barangay'}
+                    {isSubmitting ? 'Registering...' : 'Register District'}
                   </span>
                 </Button>
               </div>
@@ -692,8 +692,8 @@ export function RegisterBarangayPage() {
                 <div>
                   <BarangaySelect
                     id="reg-res-barangay"
-                    label="Barangay"
-                    placeholder="Select barangay"
+                    label="District"
+                    placeholder="Select district"
                     value={resBarangayValue}
                     required
                     error={resBarangayError}

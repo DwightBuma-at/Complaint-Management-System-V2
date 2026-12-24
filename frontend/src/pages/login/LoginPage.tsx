@@ -246,21 +246,31 @@ export function LoginPage() {
           </div>
         </form>
 
-        {import.meta.env.DEV && (
-          <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-xs text-slate-600">
-            <p className="mb-1.5 font-semibold text-slate-800">
-              Dev Login Credentials
-            </p>
-            <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span>Super Admin</span>
-                <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 ring-1 ring-slate-200">
-                  superadmin / admin123
-                </code>
-              </div>
+        <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-xs text-slate-600">
+          <p className="mb-1.5 font-semibold text-slate-800">
+            Test Access Credentials
+          </p>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span>Super Admin</span>
+              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 ring-1 ring-slate-200">
+                superadmin / admin123
+              </code>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span>District Admin (1-A)</span>
+              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 ring-1 ring-slate-200">
+                barangay-admin / admin123
+              </code>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span>Resident (Test User)</span>
+              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 ring-1 ring-slate-200">
+                resident / admin123
+              </code>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </AuthLayout>
   );

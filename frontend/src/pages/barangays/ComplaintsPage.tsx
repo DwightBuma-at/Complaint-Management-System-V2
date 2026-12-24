@@ -193,7 +193,7 @@ export function ComplaintsPage() {
                     Resident
                   </th>
                   <th scope="col" className="px-5 py-2.5">
-                    Barangay
+                    District
                   </th>
                   <th scope="col" className="px-5 py-2.5">
                     Complaint Type

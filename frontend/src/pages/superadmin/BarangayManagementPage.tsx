@@ -74,7 +74,7 @@ export function BarangayManagementPage() {
   const showingTo = Math.min(startIndex + PAGE_SIZE, filtered.length);
 
   return (
-    <MainLayout title="Barangay Management" portalLabel="Super Admin">
+    <MainLayout title="District Management" portalLabel="Super Admin">
       <div className="flex flex-1 flex-col">
         <section className="flex flex-1 flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white">
           {/* Search toolbar */}
@@ -91,8 +91,8 @@ export function BarangayManagementPage() {
                   setSearchQuery(event.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Search ID, barangay, district, or email..."
-                aria-label="Search registered barangays"
+                placeholder="Search ID, district, area, or email..."
+                aria-label="Search registered districts"
                 className="block h-9 w-full rounded-md border border-slate-300 bg-white ps-8.5 pe-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
               />
             </div>
@@ -102,7 +102,7 @@ export function BarangayManagementPage() {
                 {barangays.length}
               </span>
               <span className="text-slate-400">/</span>
-              <span>{DAVAO_CITY_BARANGAYS.length} Barangays</span>
+              <span>{DAVAO_CITY_BARANGAYS.length} Districts</span>
             </div>
           </div>
 
@@ -112,13 +112,13 @@ export function BarangayManagementPage() {
               <thead className="bg-slate-50/70 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 <tr className="divide-x divide-slate-200/80">
                   <th scope="col" className="px-4 py-2.5">
-                    Barangay ID
-                  </th>
-                  <th scope="col" className="px-4 py-2.5">
-                    Barangay
+                    District ID
                   </th>
                   <th scope="col" className="px-4 py-2.5">
                     District
+                  </th>
+                  <th scope="col" className="px-4 py-2.5">
+                    Area
                   </th>
                   <th scope="col" className="px-4 py-2.5">
                     Email
@@ -144,7 +144,7 @@ export function BarangayManagementPage() {
                       colSpan={8}
                       className="px-4 py-12 text-center text-xs text-slate-500"
                     >
-                      No registered barangays yet.
+                      No registered districts yet.
                     </td>
                   </tr>
                 ) : (
@@ -223,7 +223,7 @@ export function BarangayManagementPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/50 px-5 py-3 text-xs text-slate-600">
             <span className="tabular-nums">
               Showing {showingFrom} to {showingTo} of {filtered.length}{' '}
-              {filtered.length === 1 ? 'barangay' : 'barangays'}
+              {filtered.length === 1 ? 'district' : 'districts'}
             </span>
 
             <div className="flex items-center gap-1.5">

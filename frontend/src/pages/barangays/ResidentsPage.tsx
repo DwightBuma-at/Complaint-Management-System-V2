@@ -119,7 +119,7 @@ export function BarangayResidentsPage() {
                     House / Lot
                   </th>
                   <th scope="col" className="px-4 py-2.5">
-                    Barangay
+                    District
                   </th>
                   <th scope="col" className="px-4 py-2.5">
                     Status

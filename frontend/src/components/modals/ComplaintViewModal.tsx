@@ -59,7 +59,7 @@ function ComplaintViewModalBody({ complaint }: { complaint: Complaint }) {
               className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
             />
             <div className="min-w-0">
-              <p className="text-xs text-slate-500">Barangay</p>
+              <p className="text-xs text-slate-500">District</p>
               <p className="font-medium whitespace-nowrap text-slate-950">
                 {complaint.barangay}
               </p>

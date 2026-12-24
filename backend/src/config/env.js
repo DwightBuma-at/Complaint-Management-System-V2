@@ -12,7 +12,10 @@ const envSchema = z.object({
         ? `https://${process.env.VERCEL_URL}`
         : 'http://localhost:5173'
     ),
-  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters long'),
+  JWT_SECRET: z
+    .string()
+    .min(32, 'JWT_SECRET must be at least 32 characters long')
+    .default('davao-cms-portfolio-demo-jwt-secret-key-2026-secure'),
   JWT_EXPIRES_IN: z.string().min(1).default('15m'),
   COOKIE_NAME: z.string().min(1).default('access_token'),
   DEV_USER_NAME: z.string().min(1).default('Barangay Admin'),

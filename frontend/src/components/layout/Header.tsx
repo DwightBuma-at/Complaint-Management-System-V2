@@ -22,7 +22,7 @@ export function Header({ title = 'Overview', onOpenSidebar }: HeaderProps) {
 
           <div className="flex items-center gap-2 text-sm">
             <span className="hidden font-medium text-slate-400 sm:inline">
-              Davao City Barangay
+              Davao City District
             </span>
             <span aria-hidden="true" className="hidden text-slate-300 sm:inline">
               /

@@ -198,7 +198,7 @@ export function Sidebar({
           {collapsed ? (
             <div className="flex flex-col items-center gap-2 py-0.5">
               <div
-                title={user?.name ?? user?.username ?? 'Barangay Admin'}
+                title={user?.name ?? user?.username ?? 'District Admin'}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-xs font-semibold text-white select-none"
               >
                 {initials}
@@ -228,14 +228,14 @@ export function Sidebar({
             <div className="flex items-center justify-between gap-2 px-1.5 py-1">
               <div className="flex min-w-0 items-center gap-2.5">
                 <div
-                  title={user?.name ?? user?.username ?? 'Barangay Admin'}
+                  title={user?.name ?? user?.username ?? 'District Admin'}
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-xs font-semibold text-white select-none"
                 >
                   {initials}
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-white">
-                    {user?.name ?? 'Barangay Admin'}
+                    {user?.name ?? 'District Admin'}
                   </p>
                   <p className="truncate text-[11px] text-slate-400">
                     {user?.role?.toLowerCase() === 'barangay' ||

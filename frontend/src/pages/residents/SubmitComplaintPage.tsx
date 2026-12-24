@@ -130,7 +130,7 @@ export function SubmitComplaintPage() {
         <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
           <div className="border-b border-slate-200/80 px-5 py-3.5">
             <h2 className="text-sm font-semibold text-slate-950">
-              File a Barangay Complaint
+              File a District Complaint
             </h2>
             <p className="text-xs text-slate-500">
               Provide accurate details and attach up to {MAX_COMPLAINT_PHOTOS}{' '}
@@ -156,7 +156,7 @@ export function SubmitComplaintPage() {
                     htmlFor="resident-barangay"
                     className="block text-xs font-medium text-slate-700"
                   >
-                    Barangay
+                    District
                   </label>
                   <input
                     id="resident-barangay"

@@ -111,7 +111,7 @@ export function SuperAdminPage() {
         id: b.id,
         name: b.barangayName,
         sub: b.district,
-        role: 'Barangay' as const,
+        role: 'District' as const,
         to: '/superadmin/barangays',
       })),
       ...residents.map((r) => ({
@@ -140,7 +140,7 @@ export function SuperAdminPage() {
           <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500">
-                Barangays
+                Districts
               </span>
               <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#1449a8] tabular-nums">
                 {activationPct}%
@@ -415,7 +415,7 @@ export function SuperAdminPage() {
                     </div>
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        acc.role === 'Barangay'
+                        acc.role === 'District'
                           ? 'bg-blue-50 text-[#1449a8]'
                           : 'bg-emerald-50 text-emerald-700'
                       }`}

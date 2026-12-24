@@ -76,7 +76,7 @@ export function ResidentManagementPage() {
                   setSearchQuery(event.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Search ID, name, barangay, or email..."
+                placeholder="Search ID, name, district, or email..."
                 aria-label="Search registered residents"
                 className="block h-9 w-full rounded-md border border-slate-300 bg-white ps-8.5 pe-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1449a8]"
               />
@@ -104,7 +104,7 @@ export function ResidentManagementPage() {
                     Full Name
                   </th>
                   <th scope="col" className="px-4 py-2.5">
-                    Barangay
+                    District
                   </th>
                   <th scope="col" className="px-4 py-2.5">
                     Phone Number

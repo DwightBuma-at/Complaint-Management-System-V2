@@ -36,7 +36,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
                     className="h-3.5 w-3.5"
                     strokeWidth={2}
                   />
-                  Davao City Barangay
+                  Davao City District
                 </span>
                 <h2 className="text-lg leading-tight font-bold tracking-tight whitespace-nowrap text-white sm:text-xl lg:text-2xl">
                   Complaint Management System

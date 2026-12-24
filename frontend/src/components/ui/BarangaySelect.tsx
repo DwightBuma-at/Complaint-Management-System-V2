@@ -44,8 +44,8 @@ interface BarangaySelectProps {
 
 export function BarangaySelect({
   id,
-  label = 'Barangay',
-  placeholder = 'Select barangay',
+  label = 'District',
+  placeholder = 'Select district',
   value,
   onChange,
   required = false,
@@ -253,8 +253,8 @@ export function BarangaySelect({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Search barangay or district..."
-                aria-label="Search barangay"
+                placeholder="Search district or area..."
+                aria-label="Search district"
                 aria-controls={listboxId}
                 className="block h-8 w-full rounded-md border border-slate-200 bg-slate-50/70 ps-8 pe-7 text-xs text-slate-950 placeholder:text-slate-400 focus:border-[#1449a8] focus:bg-white focus:outline-none"
               />
@@ -280,7 +280,7 @@ export function BarangaySelect({
           >
             {groups.length === 0 ? (
               <p className="px-3 py-6 text-center text-xs text-slate-500">
-                No barangay found
+                No district found
               </p>
             ) : (
               groups.map((group) => (

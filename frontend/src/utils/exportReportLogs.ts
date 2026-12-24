@@ -61,7 +61,7 @@ export function downloadReportLogsPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
   doc.setTextColor(15, 23, 42);
-  doc.text('Davao City Barangay — Complaint Management System', 40, 42);
+  doc.text('Davao City District — Complaint Management System', 40, 42);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
@@ -88,7 +88,7 @@ export function downloadReportLogsPdf(
         'Complaint ID',
         'Timestamp',
         'Resident',
-        'Barangay',
+        'District',
         'Complaint Type',
         'Status',
         'Details / Remarks',
@@ -200,7 +200,7 @@ export function printReportLogs(
     </style>
   </head>
   <body>
-    <h1>Davao City Barangay — Complaint Management System</h1>
+    <h1>Davao City District — Complaint Management System</h1>
     <p class="meta">
       Report Logs (${escapeHtml(rangeLabel)})<br/>
       Generated: ${escapeHtml(generatedAt)}
@@ -212,7 +212,7 @@ export function printReportLogs(
           <th>Complaint ID</th>
           <th>Timestamp</th>
           <th>Resident</th>
-          <th>Barangay</th>
+          <th>District</th>
           <th>Complaint Type</th>
           <th>Status</th>
           <th>Details / Remarks</th>

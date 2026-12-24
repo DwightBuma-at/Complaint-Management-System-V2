@@ -39,7 +39,7 @@ export const SUPERADMIN_NAV_ITEMS: SidebarNavItem[] = [
     icon: Building2,
   },
   {
-    label: 'Barangay Management',
+    label: 'District Management',
     to: '/superadmin/barangays',
     icon: Shield,
   },
@@ -80,7 +80,7 @@ export function getSidebarConfigForRole(role?: string): RoleSidebarConfig {
     case 'barangay_admin':
     default:
       return {
-        portalLabel: 'Barangay Portal',
+        portalLabel: 'District Portal',
         items: BARANGAY_NAV_ITEMS,
       };
   }

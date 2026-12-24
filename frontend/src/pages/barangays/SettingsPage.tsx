@@ -203,17 +203,17 @@ export function SettingsPage() {
           </div>
 
           <div className="divide-y divide-slate-200/80">
-            {/* Read-only Barangay / Role / Username */}
+            {/* Read-only District / Role / Login ID */}
             <div className="grid gap-4 bg-slate-50/60 px-5 py-3.5 text-sm sm:grid-cols-3">
               <div>
-                <p className="text-xs text-slate-500">Barangay</p>
+                <p className="text-xs text-slate-500">District</p>
                 <p className="font-medium text-slate-950">
                   {String(meta.barangayName ?? user?.name ?? '—')}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-slate-500">Role</p>
-                <p className="font-medium text-slate-950">Barangay Admin</p>
+                <p className="font-medium text-slate-950">District Admin</p>
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-slate-500">Login ID</p>
@@ -277,10 +277,10 @@ export function SettingsPage() {
         <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white lg:col-span-7">
           <div className="border-b border-slate-200/80 px-5 py-3.5">
             <h2 className="text-sm font-semibold text-slate-950">
-              Profile &amp; Barangay Office
+              Profile &amp; District Office
             </h2>
             <p className="text-xs text-slate-500">
-              Contact details displayed on barangay reports and records.
+              Contact details displayed on district reports and records.
             </p>
           </div>
 
@@ -329,7 +329,7 @@ export function SettingsPage() {
                   htmlFor="settings-address"
                   className="block text-xs font-medium text-slate-700"
                 >
-                  Barangay Hall Address
+                  District Office Address
                 </label>
                 <input
                   id="settings-address"

@@ -28,7 +28,7 @@ export function SuperAdminSettingsPage() {
     String(meta.department ?? 'City Mayor’s Office — CMS Administration')
   );
   const [jurisdiction, setJurisdiction] = useState(
-    String(meta.jurisdiction ?? 'Davao City (182 Barangays)')
+    String(meta.jurisdiction ?? 'Davao City (182 Districts)')
   );
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileStatus, setProfileStatus] = useState<{
